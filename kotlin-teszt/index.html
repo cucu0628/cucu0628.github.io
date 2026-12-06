@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>Kotlin tesztek — gyorstalpaló</title>
+    <meta name="theme-color" content="#1b1a18" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap"
+    />
+    <style>
+      /* Varnished Horizon, same tokens as the main site */
+      :root {
+        --ground: #1b1a18;
+        --ground-deep: #121210;
+        --panel: #23221f;
+        --raise: #37342f;
+        --ink: #e7dfcd;
+        --ink-bright: #f8edd7;
+        --ink-soft: #cbc5b6;
+        --dim: #a39f93;
+        --ochre: #c79459;
+        --olive: #a7a27f;
+        --rust: #c46f55;
+        --line: rgba(231, 223, 205, 0.12);
+        --font: 'Recursive', system-ui, sans-serif;
+        color-scheme: dark;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink-soft);
+        font-family: var(--font);
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        font-variation-settings: 'CASL' 0, 'MONO' 0;
+      }
+      .mono, code, pre, kbd { font-family: var(--font); font-variation-settings: 'MONO' 1, 'CASL' 0; }
+
+      #progress {
+        position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 10;
+        background: linear-gradient(90deg, var(--ochre), var(--olive));
+        transform-origin: 0 50%; transform: scaleX(0);
+      }
+
+      .page {
+        max-width: 1120px; margin: 0 auto;
+        padding: clamp(28px, 6vw, 72px) 16px 96px;
+        display: grid; gap: 48px;
+      }
+      @media (min-width: 1000px) {
+        .page { grid-template-columns: 220px minmax(0, 1fr); padding-inline: 32px; }
+      }
+
+      /* ---------- table of contents ---------- */
+      .toc { font-size: 0.875rem; }
+      .toc summary { cursor: pointer; color: var(--dim); list-style: none; }
+      .toc summary::-webkit-details-marker { display: none; }
+      .toc summary::before { content: '▸ '; color: var(--ochre); }
+      .toc[open] summary::before { content: '▾ '; }
+      .toc ol { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: t; }
+      .toc li { counter-increment: t; }
+      .toc a {
+        display: block; padding: 5px 0 5px 12px; border-left: 2px solid var(--line);
+        color: var(--dim); text-decoration: none;
+      }
+      .toc a::before { content: counter(t, decimal-leading-zero) '  '; font-variation-settings: 'MONO' 1; opacity: 0.6; }
+      .toc a:hover { color: var(--ink); }
+      .toc a.on { color: var(--ink-bright); border-left-color: var(--ochre); }
+      @media (min-width: 1000px) {
+        .toc { position: sticky; top: 32px; align-self: start; }
+        .toc summary { pointer-events: none; }
+        .toc summary::before { content: ''; }
+      }
+
+      /* ---------- text ---------- */
+      main { min-width: 0; max-width: 760px; }
+      .kicker { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre); }
+      h1 {
+        margin: 10px 0 14px; color: var(--ink-bright);
+        font-size: clamp(2.3rem, 7vw, 3.9rem); line-height: 1.02; letter-spacing: -0.02em;
+        font-weight: 760; font-variation-settings: 'CASL' 1, 'slnt' -6;
+      }
+      h1 em { font-style: normal; color: var(--ochre); }
+      .lede { font-size: 1.2rem; color: var(--ink); max-width: 36em; }
+      .meta { font-size: 0.8125rem; color: var(--dim); }
+      .meta a { color: var(--dim); }
+
+      section { padding-top: 56px; }
+      h2 {
+        display: flex; align-items: baseline; gap: 14px;
+        margin: 0 0 14px; color: var(--ink-bright);
+        font-size: clamp(1.5rem, 4vw, 1.95rem); line-height: 1.15;
+        font-weight: 700; font-variation-settings: 'CASL' 1;
+      }
+      h2 .n { font-size: 0.8rem; color: var(--ochre); font-variation-settings: 'MONO' 1; font-weight: 500; }
+      h3 { margin: 30px 0 8px; color: var(--ink); font-size: 1.1rem; font-weight: 650; }
+      p { margin: 0 0 14px; }
+      strong { color: var(--ink); font-weight: 650; }
+      a { color: var(--ochre); }
+      ul, ol { padding-left: 1.25rem; }
+      li { margin: 4px 0; }
+      li::marker { color: var(--dim); }
+
+      :not(pre) > code {
+        font-size: 0.88em; padding: 1px 6px; border-radius: 5px;
+        background: var(--raise); color: var(--ink-bright); white-space: nowrap;
+      }
+
+      /* ---------- code blocks ---------- */
+      .code { position: relative; margin: 16px 0 22px; }
+      .code .file {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 7px 12px 7px 14px; font-size: 0.75rem; color: var(--dim);
+        background: var(--raise); border: 1px solid var(--line); border-bottom: 0;
+        border-radius: 10px 10px 0 0; font-variation-settings: 'MONO' 1;
+      }
+      .code .file + pre { border-radius: 0 0 10px 10px; }
+      pre {
+        margin: 0; padding: 16px; overflow-x: auto;
+        background: var(--ground-deep); border: 1px solid var(--line); border-radius: 10px;
+        font-size: 0.85rem; line-height: 1.6; color: var(--ink);
+        tab-size: 4;
+      }
+      .copy {
+        font: inherit; font-size: 0.7rem; color: var(--dim); cursor: pointer;
+        background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+      }
+      .copy:hover { color: var(--ink); border-color: var(--dim); }
+      .tk-kw { color: var(--ochre); }
+      .tk-an { color: var(--rust); }
+      .tk-st { color: var(--olive); }
+      .tk-tpl { color: var(--ink-bright); }
+      .tk-cm { color: #7d7a71; font-variation-settings: 'MONO' 1, 'slnt' -10; }
+      .tk-nu { color: #d9b77e; }
+      .tk-fn { color: var(--ink-bright); }
+      .tk-ty { color: #c9c3a3; }
+
+      /* ---------- blocks ---------- */
+      .cards { display: grid; gap: 12px; margin: 18px 0; }
+      @media (min-width: 640px) { .cards { grid-template-columns: 1fr 1fr; } }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+      .card h4 { margin: 0 0 4px; color: var(--ink-bright); font-size: 1rem; }
+      .card .where { font-size: 0.8rem; color: var(--ochre); font-variation-settings: 'MONO' 1; }
+      .card ul { margin: 10px 0 0; padding-left: 1.1rem; font-size: 0.95rem; }
+
+      .tree {
+        background: var(--ground-deep); border: 1px solid var(--line); border-radius: 10px;
+        padding: 16px; font-size: 0.85rem; line-height: 1.55; color: var(--dim); overflow-x: auto;
+        font-variation-settings: 'MONO' 1;
+      }
+      .tree b { color: var(--ink); font-weight: 500; }
+      .tree .hl { color: var(--ochre); }
+
+      .note {
+        margin: 18px 0; padding: 12px 16px; border-left: 3px solid var(--ochre);
+        background: rgba(199, 148, 89, 0.08); border-radius: 0 8px 8px 0; font-size: 0.97rem;
+      }
+      .note.warn { border-left-color: var(--rust); background: rgba(196, 111, 85, 0.08); }
+      .note b { color: var(--ink-bright); }
+
+      .steps { counter-reset: s; list-style: none; padding: 0; }
+      .steps > li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
+      .steps > li::before {
+        content: counter(s); position: absolute; left: 0; top: 1px;
+        width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+        font-size: 0.78rem; color: var(--ground); background: var(--ochre); font-weight: 700;
+        font-variation-settings: 'MONO' 1;
+      }
+
+      .table-wrap { overflow-x: auto; margin: 16px 0 22px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+      th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--dim); font-weight: 500; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      td:first-child { white-space: nowrap; }
+
+      details.qa {
+        margin: 10px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      }
+      details.qa > summary {
+        cursor: pointer; padding: 12px 16px; color: var(--ink); list-style: none;
+        display: flex; gap: 12px; align-items: baseline;
+      }
+      details.qa > summary::-webkit-details-marker { display: none; }
+      details.qa > summary::after { content: '+'; margin-left: auto; color: var(--ochre); font-variation-settings: 'MONO' 1; }
+      details.qa[open] > summary::after { content: '−'; }
+      details.qa > summary .q { color: var(--ochre); font-size: 0.8rem; font-variation-settings: 'MONO' 1; }
+      details.qa > div { padding: 0 16px 14px; }
+      details.qa > div > :last-child { margin-bottom: 0; }
+
+      .sheet { display: grid; gap: 10px; margin-top: 16px; }
+      @media (min-width: 640px) { .sheet { grid-template-columns: 1fr 1fr; } }
+      .sheet div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; }
+      .sheet code { white-space: normal !important; }
+      .sheet span { display: block; color: var(--dim); font-size: 0.85rem; margin-top: 2px; }
+
+      footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--dim); }
+      footer a { color: var(--dim); }
+    </style>
+  </head>
+  <body>
+    <div id="progress" aria-hidden="true"></div>
+
+    <div class="page">
+      <details class="toc" open>
+        <summary>Tartalom</summary>
+        <nav aria-label="Tartalom">
+          <ol>
+            <li><a href="#miert">Miért tesztelünk?</a></li>
+            <li><a href="#fajtak">Két fajta teszt</a></li>
+            <li><a href="#elokeszites">Előkészítés</a></li>
+            <li><a href="#local">Local teszt</a></li>
+            <li><a href="#assert">Assert függvények</a></li>
+            <li><a href="#ui">UI teszt</a></li>
+            <li><a href="#futtatas">Futtatás</a></li>
+            <li><a href="#hibak">Gyakori hibák</a></li>
+            <li><a href="#gyakorlas">Gyakorló feladatok</a></li>
+            <li><a href="#kviz">Önellenőrzés</a></li>
+            <li><a href="#puska">Puska</a></li>
+          </ol>
+        </nav>
+      </details>
+
+      <main>
+        <header>
+          <div class="kicker">Android Basics · Compose · Unit 2</div>
+          <h1>Kotlin tesztek <em>gyorstalpaló</em></h1>
+          <p class="lede">
+            Automatizált tesztek a Tip Time appon: egy <strong>local teszt</strong> a
+            borravaló-számoló függvényre és egy <strong>UI teszt</strong>, ami végigkattintja a
+            képernyőt. Minden, ami a codelabban van, csak tömörebben, magyarul.
+          </p>
+          <p class="meta">
+            Alap: <a href="https://developer.android.com/codelabs/basic-android-kotlin-compose-write-automated-tests" target="_blank" rel="noopener">Write automated tests (developer.android.com)</a>
+            · kb. 20 perc olvasás
+          </p>
+        </header>
+
+        <!-- 1 -->
+        <section id="miert">
+          <h2><span class="n">01</span>Miért tesztelünk?</h2>
+          <p>
+            A <strong>teszt</strong> kód, ami egy másik kódot ellenőriz: adott bemenetre a várt
+            kimenetet adja-e. Az <strong>automatizált</strong> tesztet nem ember kattintgatja,
+            hanem a gép futtatja, ezért gyors, pontos és bármikor újra lefuttatható.
+          </p>
+          <ul>
+            <li>Kiderül, hogy a kód <strong>tényleg azt csinálja</strong>, amit gondolsz, még kiadás előtt.</li>
+            <li>Ha később módosítasz valamit, a régi tesztek szólnak, ha <strong>elrontottál</strong> egy addig működő részt (regresszió).</li>
+            <li>Ahogy nő az app, a kézi tesztelés egyre lassabb, és sok eszközön, sok Android-verzión kéne végigcsinálni.</li>
+          </ul>
+          <div class="note">
+            <b>Szabály a codelabból:</b> minden új funkcióhoz írj tesztet is, ne a végére hagyd.
+            A kézi tesztelésnek is megvan a helye, de nem helyettesíti az automatát.
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section id="fajtak">
+          <h2><span class="n">02</span>Két fajta teszt</h2>
+          <div class="cards">
+            <div class="card">
+              <h4>Local teszt</h4>
+              <div class="where">src/test/</div>
+              <ul>
+                <li>Kis kódrészletet tesztel közvetlenül: függvény, osztály, property.</li>
+                <li>A <strong>gépeden</strong> fut (JVM), nem kell hozzá telefon vagy emulátor.</li>
+                <li>Gyors, olcsó, Android Studio alapból tudja futtatni.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>Instrumentation (UI) teszt</h4>
+              <div class="where">src/androidTest/</div>
+              <ul>
+                <li>Olyan részeket tesztel, amik az Android API-tól függenek, pl. a felületet.</li>
+                <li><strong>Eszközön vagy emulátoron</strong> fut: elindítja az appot, gépel, kattint, ellenőriz.</li>
+                <li>A tesztkód külön APK-ba fordul, ami az app APK-ja mellé települ.</li>
+              </ul>
+            </div>
+          </div>
+          <p>A mappaszerkezet (Project nézetben, nem Android nézetben látod így):</p>
+<pre class="tree">app/
+└── src/
+    ├── <b>main</b>/java/com/example/tiptime/
+    │   └── MainActivity.kt          <span class="hl">← az app kódja, itt a calculateTip()</span>
+    ├── <b>test</b>/java/com/example/tiptime/
+    │   └── TipCalculatorTests.kt    <span class="hl">← local teszt</span>
+    └── <b>androidTest</b>/java/com/example/tiptime/
+        └── TipUITests.kt            <span class="hl">← UI teszt</span></pre>
+          <div class="note">
+            <b>Fontos:</b> a teszt csomagja (<code>com.example.tiptime</code>) ugyanaz, mint az
+            appé. Így a teszt látja az app <code>internal</code> függvényeit, és nem kell importálni őket.
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="elokeszites">
+          <h2><span class="n">03</span>Előkészítés</h2>
+          <p>
+            A Tip Time appban a <code>calculateTip()</code> eredetileg <code>private</code>, így a
+            teszt nem éri el. Átírjuk <code>internal</code>-ra, és rátesszük a
+            <code>@VisibleForTesting</code> annotációt:
+          </p>
+          <div class="code">
+            <div class="file"><span>main/…/MainActivity.kt</span></div>
+<pre><code class="kt">@VisibleForTesting                         // jelzés: csak a teszt miatt látható
+internal fun calculateTip(amount: Double, tipPercent: Double = 15.0, roundUp: Boolean): String {
+    var tip = tipPercent / 100 * amount
+    if (roundUp) {
+        tip = kotlin.math.ceil(tip)
+    }
+    return NumberFormat.getCurrencyInstance().format(tip)
+}</code></pre>
+          </div>
+          <ul>
+            <li><code>internal</code>: a modulon belül mindenhol látszik, a tesztekben is.</li>
+            <li><code>@VisibleForTesting</code>: dokumentálja, hogy ez <em>csak a tesztelés miatt</em> nem privát. A lint figyelmeztet, ha az app más része használni kezdené.</li>
+          </ul>
+          <h3>Mappák létrehozása</h3>
+          <ol class="steps">
+            <li>A Project panelt állítsd <strong>Project</strong> nézetre (alapból Android).</li>
+            <li>Jobb klikk a <code>src</code> mappán → <strong>New → Directory</strong> → válaszd a <code>test/java</code>-t (UI teszthez az <code>androidTest/java</code>-t).</li>
+            <li>A <code>java</code> mappán belül hozd létre a <code>com.example.tiptime</code> csomagot (New → Package).</li>
+            <li>A csomagon jobb klikk → <strong>New → Kotlin Class/File</strong> → név: <code>TipCalculatorTests</code>.</li>
+          </ol>
+        </section>
+
+        <!-- 4 -->
+        <section id="local">
+          <h2><span class="n">04</span>Local teszt</h2>
+          <p>Amit minden tesztre érdemes megjegyezni:</p>
+          <ul>
+            <li>A teszt egy <strong>függvény</strong>, rajta a <code>@Test</code> annotáció (<code>org.junit.Test</code>).</li>
+            <li>A neve mondja meg, <strong>mit</strong> tesztel és mi a várt eredmény: <code>calculateTip_20PercentNoRoundup</code>.</li>
+            <li>Nem érdekli, <em>hogyan</em> működik a kód, csak az, hogy adott bemenetre jó-e a kimenet. Nincs benne app-logika.</li>
+            <li>Általában egy <strong>assertion</strong>-nel végződik (<code>assertEquals</code>, <code>assertTrue</code>…).</li>
+          </ul>
+
+          <h3>A feladat</h3>
+          <p>10 dolláros számla, 20% borravaló, kerekítés nélkül → <strong>2 dollár</strong>.</p>
+
+          <div class="code">
+            <div class="file"><span>test/…/TipCalculatorTests.kt</span></div>
+<pre><code class="kt">package com.example.tiptime
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.text.NumberFormat
+
+class TipCalculatorTests {
+
+    @Test                                                   // ① ez egy teszt
+    fun calculateTip_20PercentNoRoundup() {
+        val amount = 10.00                                  // ② bemenetek
+        val tipPercent = 20.00
+        val expectedTip = NumberFormat.getCurrencyInstance().format(2)   // ③ várt érték
+        val actualTip = calculateTip(amount = amount, tipPercent = tipPercent, false)  // ④ valódi
+        assertEquals(expectedTip, actualTip)                // ⑤ egyezik?
+    }
+}</code></pre>
+          </div>
+          <ol>
+            <li><strong>@Test</strong>: a JUnit ebből tudja, hogy ezt futtatnia kell.</li>
+            <li><strong>Bemenetek</strong> konstansként, hogy olvasható legyen.</li>
+            <li><strong>Várt érték</strong>: az app a készülék nyelvi beállítása (locale) szerint formáz pénznemet, ezért a teszt is <code>NumberFormat.getCurrencyInstance()</code>-t használ. Ha beégetnéd, hogy <code>"$2.00"</code>, magyar gépen <code>"2,00 Ft"</code> jönne ki, és elbukna.</li>
+            <li><strong>Valódi érték</strong>: meghívjuk a tesztelt függvényt ugyanazokkal a paraméterekkel, amivel az app is hívná. <code>roundUp = false</code>, mert a várt érték nem kerekített.</li>
+            <li><strong>assertEquals(várt, valódi)</strong>: ha egyezik, zöld; ha nem, piros, és kiírja mindkét értéket. A sorrend számít: első a várt, második a valódi, különben a hibaüzenet fordítva mutatja.</li>
+          </ol>
+          <div class="note">
+            <b>Minta, amit minden tesztnél követhetsz:</b> előkészítés (bemenetek) → végrehajtás
+            (függvényhívás) → ellenőrzés (assert). Angolul ez az <em>Arrange – Act – Assert</em>.
+          </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="assert">
+          <h2><span class="n">05</span>Assert függvények</h2>
+          <p>Mind az <code>org.junit.Assert</code>-ból jön. Assertet szinte csak tesztben használunk, app-kódban ritka.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Függvény</th><th>Akkor zöld, ha…</th></tr></thead>
+              <tbody>
+                <tr><td><code>assertEquals(a, b)</code></td><td>a két érték egyenlő</td></tr>
+                <tr><td><code>assertNotEquals(a, b)</code></td><td>a két érték különbözik</td></tr>
+                <tr><td><code>assertTrue(x)</code></td><td>a feltétel igaz</td></tr>
+                <tr><td><code>assertFalse(x)</code></td><td>a feltétel hamis</td></tr>
+                <tr><td><code>assertNull(x)</code></td><td>az érték <code>null</code></td></tr>
+                <tr><td><code>assertNotNull(x)</code></td><td>az érték nem <code>null</code></td></tr>
+                <tr><td><code>assertThat(x, matcher)</code></td><td>az érték megfelel egy feltételnek (Hamcrest matcher, pl. <code>containsString</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Tört számoknál (<code>Double</code>) adj meg tűrést, mert a lebegőpontos számok nem pontosak: <code>assertEquals(0.3, 0.1 + 0.2, 0.0001)</code>.</p>
+        </section>
+
+        <!-- 6 -->
+        <section id="ui">
+          <h2><span class="n">06</span>UI teszt (instrumentation)</h2>
+          <p>
+            Ez már az app <strong>futó felületét</strong> teszteli. Először be kell tölteni a
+            felületet (ahogy a <code>MainActivity</code> <code>onCreate()</code>-je teszi), aztán
+            megkeressük az elemeket, beleírunk, és megnézzük, megjelent-e a jó szöveg.
+          </p>
+
+          <div class="code">
+            <div class="file"><span>androidTest/…/TipUITests.kt</span></div>
+<pre><code class="kt">package com.example.tiptime
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
+import com.example.tiptime.ui.theme.TipTimeTheme
+import org.junit.Rule
+import org.junit.Test
+import java.text.NumberFormat
+
+class TipUITests {
+
+    @get:Rule                                              // ① szabály: kezeli a Compose-t
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun calculate_20_percent_tip() {
+        composeTestRule.setContent {                       // ② felület betöltése
+            TipTimeTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    TipTimeLayout()
+                }
+            }
+        }
+        composeTestRule.onNodeWithText("Bill Amount")      // ③ elem keresése felirat alapján
+            .performTextInput("10")                        // ④ gépelés
+        composeTestRule.onNodeWithText("Tip Percentage")
+            .performTextInput("20")
+        val expectedTip = NumberFormat.getCurrencyInstance().format(2)
+        composeTestRule.onNodeWithText("Tip Amount: $expectedTip")   // ⑤ megjelent?
+            .assertExists("No node with this text was found.")
+    }
+}</code></pre>
+          </div>
+          <ol>
+            <li><strong>Rule (szabály)</strong>: a <code>createComposeRule()</code> minden teszt előtt előkészít egy üres Compose-környezetet, utána takarít. A <code>@get:Rule</code> azért kell, mert Kotlinban a <code>val</code> property, a JUnit viszont a <em>getterre</em> várja az annotációt. Sima <code>@Rule</code>-lal hibát kapsz.</li>
+            <li><strong>setContent</strong>: ide jön, amit tesztelni akarsz. Itt a teljes <code>TipTimeLayout()</code> a témával együtt.</li>
+            <li><strong>Node</strong>: Compose tesztben a felület elemei „csomópontok”. Az <code>onNodeWithText()</code> a látható szöveg (itt a TextField címkéje) alapján keres.</li>
+            <li><strong>Akció</strong>: <code>performTextInput()</code> beír, <code>performClick()</code> kattint.</li>
+            <li><strong>Ellenőrzés</strong>: itt az assert közvetlenül a node-on van. Az <code>assertExists()</code> elbukik, ha nincs ilyen szövegű elem; a paraméter a hibaüzenet.</li>
+          </ol>
+          <div class="note">
+            Ugyanaz a <code>@Test</code> annotáció mindkét helyen: a <code>test</code> mappában local
+            tesztet, az <code>androidTest</code> mappában instrumentation tesztet jelöl. A mappa dönti el, hol fut.
+          </div>
+          <h3>Gyakran kellő további hívások</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hívás</th><th>Mit csinál</th></tr></thead>
+              <tbody>
+                <tr><td><code>onNodeWithText("…")</code></td><td>elem keresése szöveg alapján</td></tr>
+                <tr><td><code>onNodeWithContentDescription("…")</code></td><td>keresés leírás alapján (ikonoknál)</td></tr>
+                <tr><td><code>onNodeWithTag("…")</code></td><td>keresés <code>Modifier.testTag("…")</code> alapján</td></tr>
+                <tr><td><code>performTextInput("…")</code></td><td>szöveg beírása</td></tr>
+                <tr><td><code>performClick()</code></td><td>kattintás</td></tr>
+                <tr><td><code>assertExists()</code></td><td>az elem létezik</td></tr>
+                <tr><td><code>assertIsDisplayed()</code></td><td>az elem látszik is a képernyőn</td></tr>
+                <tr><td><code>assertTextEquals("…")</code></td><td>az elem szövege pontosan ez</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7 -->
+        <section id="futtatas">
+          <h2><span class="n">07</span>Futtatás</h2>
+          <h3>Android Studióban</h3>
+          <ul>
+            <li>Az osztály és minden tesztfüggvény mellett zöld <strong>▶</strong> nyíl van a margón.</li>
+            <li>A <strong>függvény</strong> melletti nyíl csak azt az egy tesztet futtatja, az <strong>osztály</strong> melletti mindet.</li>
+            <li>Kattints → <strong>Run 'TipCalculatorTests'</strong>. Az eredmény lent, a Run panelben jelenik meg: zöld pipa vagy piros X.</li>
+            <li>UI tesztnél előbb indíts el egy emulátort, vagy dugd be a telefont.</li>
+          </ul>
+          <h3>Parancssorból</h3>
+          <div class="code">
+            <div class="file"><span>terminal</span></div>
+<pre><code class="sh">./gradlew test                    # összes local teszt
+./gradlew connectedAndroidTest    # összes UI teszt (kell eszköz vagy emulátor)</code></pre>
+          </div>
+          <h3>Függőségek</h3>
+          <p>A Tip Time kezdőprojektben ezek már benne vannak. Ha saját projektben hiányoznak, az <code>app/build.gradle.kts</code>-be:</p>
+          <div class="code">
+            <div class="file"><span>app/build.gradle.kts</span></div>
+<pre><code class="kt">dependencies {
+    testImplementation("junit:junit:4.13.2")                       // local tesztek
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")  // createComposeRule
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="hibak">
+          <h2><span class="n">08</span>Gyakori hibák</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tünet</th><th>Ok és megoldás</th></tr></thead>
+              <tbody>
+                <tr><td><code>Unresolved reference: calculateTip</code></td><td>A függvény még <code>private</code>, vagy a teszt más csomagban van. Legyen <code>internal</code>, a csomag pedig <code>com.example.tiptime</code>.</td></tr>
+                <tr><td>Elbukik, pedig jónak tűnik</td><td>Beégetett <code>"$2.00"</code> vs. a gép locale-ja. Használd a <code>NumberFormat.getCurrencyInstance()</code>-t.</td></tr>
+                <tr><td><code>assertExists</code> elbukik</td><td>A szövegnek <strong>pontosan</strong> egyeznie kell: kis- és nagybetű, szóköz, kettőspont. Nézd meg a <code>strings.xml</code>-ben.</td></tr>
+                <tr><td>Rule-hiba induláskor</td><td><code>@Rule</code> helyett <code>@get:Rule</code> kell.</td></tr>
+                <tr><td>Nincs ▶ nyíl a margón</td><td>Rossz mappában van a fájl, vagy hiányzik a <code>@Test</code>.</td></tr>
+                <tr><td>UI teszt nem indul</td><td>Nincs futó emulátor vagy csatlakoztatott eszköz.</td></tr>
+                <tr><td><code>createComposeRule</code> nem található</td><td>A teszt a <code>test</code> mappában van az <code>androidTest</code> helyett.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="gyakorlas">
+          <h2><span class="n">09</span>Gyakorló feladatok</h2>
+          <p>Próbáld meg előbb magadtól, aztán nyisd ki a megoldást.</p>
+
+          <details class="qa">
+            <summary><span class="q">F1</span>Local teszt kerekítéssel: $10, 15%, <code>roundUp = true</code></summary>
+            <div>
+              <p>15% × 10 = 1,5 → felfelé kerekítve <strong>2</strong>.</p>
+              <div class="code">
+<pre><code class="kt">@Test
+fun calculateTip_15PercentRoundup() {
+    val amount = 10.00
+    val tipPercent = 15.00
+    val expectedTip = NumberFormat.getCurrencyInstance().format(2)
+    val actualTip = calculateTip(amount = amount, tipPercent = tipPercent, roundUp = true)
+    assertEquals(expectedTip, actualTip)
+}</code></pre>
+              </div>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary><span class="q">F2</span>Local teszt az alapértelmezett 15%-kal: $20, kerekítés nélkül</summary>
+            <div>
+              <p>A <code>tipPercent</code>-nek van alapértéke (15.0), így ki is hagyható. 15% × 20 = <strong>3</strong>.</p>
+              <div class="code">
+<pre><code class="kt">@Test
+fun calculateTip_defaultPercent() {
+    val expectedTip = NumberFormat.getCurrencyInstance().format(3)
+    val actualTip = calculateTip(amount = 20.00, roundUp = false)
+    assertEquals(expectedTip, actualTip)
+}</code></pre>
+              </div>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary><span class="q">F3</span>UI teszt: $25 számla, 10% → $2.50</summary>
+            <div>
+              <div class="code">
+<pre><code class="kt">@Test
+fun calculate_10_percent_tip() {
+    composeTestRule.setContent {
+        TipTimeTheme {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                TipTimeLayout()
+            }
+        }
+    }
+    composeTestRule.onNodeWithText("Bill Amount").performTextInput("25")
+    composeTestRule.onNodeWithText("Tip Percentage").performTextInput("10")
+    val expectedTip = NumberFormat.getCurrencyInstance().format(2.5)
+    composeTestRule.onNodeWithText("Tip Amount: $expectedTip")
+        .assertExists("No node with this text was found.")
+}</code></pre>
+              </div>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary><span class="q">F4</span>Szándékosan bukó teszt: mit ír ki a Run panel?</summary>
+            <div>
+              <p>
+                Írd át az F1-ben a várt értéket <code>format(1.5)</code>-re, és futtasd. A teszt piros
+                lesz, a panel pedig valami ilyesmit ír: <code>expected:&lt;$1.50&gt; but was:&lt;$2.00&gt;</code>.
+                Ebből látszik, miért számít az <code>assertEquals</code> paramétereinek sorrendje.
+                Egy jó teszt el tud bukni: ha sosem piros, nem ellenőriz semmit.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <!-- 10 -->
+        <section id="kviz">
+          <h2><span class="n">10</span>Önellenőrzés</h2>
+
+          <details class="qa">
+            <summary><span class="q">K1</span>Mi a különbség a local és az instrumentation teszt között?</summary>
+            <div><p>A local teszt a gépeden, JVM-en fut, eszköz nélkül, és kis kódrészt tesztel. Az instrumentation teszt eszközön vagy emulátoron fut, és az Androidtól függő részeket, pl. a felületet teszteli.</p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K2</span>Melyik mappába kerül a <code>TipUITests.kt</code>?</summary>
+            <div><p><code>app/src/androidTest/java/com/example/tiptime/</code></p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K3</span>Miért kell <code>private</code>-ról <code>internal</code>-ra állítani a <code>calculateTip()</code>-et?</summary>
+            <div><p>A privát függvényt csak a saját fájlja látja, a teszt nem tudná meghívni. Az <code>internal</code> a modulon belül, így a tesztekben is látszik. A <code>@VisibleForTesting</code> jelzi, hogy csak emiatt nem privát.</p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K4</span>Miért nem írjuk be a tesztbe egyszerűen, hogy <code>"$2.00"</code>?</summary>
+            <div><p>Mert az app a készülék locale-ja szerint formáz pénznemet. Más nyelvű gépen más szöveg jönne ki, és a teszt ok nélkül bukna el. A <code>NumberFormat.getCurrencyInstance()</code> ugyanúgy formáz, mint az app.</p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K5</span>Mire való a <code>composeTestRule</code>?</summary>
+            <div><p>Előkészíti a Compose-környezetet a tesztnek: a <code>setContent</code>-tel betöltöd vele a felületet, az <code>onNodeWith…</code> hívásokkal pedig megkeresed az elemeket.</p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K6</span>Mi a három lépés egy tipikus tesztben?</summary>
+            <div><p>Előkészítés (bemenetek, felület), végrehajtás (függvényhívás, gépelés, kattintás), ellenőrzés (assert).</p></div>
+          </details>
+        </section>
+
+        <!-- 11 -->
+        <section id="puska">
+          <h2><span class="n">11</span>Puska</h2>
+          <div class="sheet">
+            <div><code>@Test</code><span>tesztfüggvény jelölése (org.junit.Test)</span></div>
+            <div><code>@get:Rule val r = createComposeRule()</code><span>Compose UI teszt szabály</span></div>
+            <div><code>assertEquals(várt, valódi)</code><span>egyezés ellenőrzése, első a várt</span></div>
+            <div><code>@VisibleForTesting internal fun …</code><span>függvény láthatóvá tétele a tesztnek</span></div>
+            <div><code>r.setContent { … }</code><span>felület betöltése a tesztben</span></div>
+            <div><code>r.onNodeWithText("…")</code><span>elem keresése felirat alapján</span></div>
+            <div><code>.performTextInput("10")</code><span>gépelés az elembe</span></div>
+            <div><code>.assertExists("üzenet")</code><span>létezik-e az elem</span></div>
+            <div><code>src/test/</code><span>local teszt, JVM, gyors</span></div>
+            <div><code>src/androidTest/</code><span>UI teszt, eszköz vagy emulátor kell</span></div>
+            <div><code>./gradlew test</code><span>local tesztek parancssorból</span></div>
+            <div><code>./gradlew connectedAndroidTest</code><span>UI tesztek parancssorból</span></div>
+          </div>
+        </section>
+
+        <footer>
+          Megoldás a codelab repóban: <code>google-developer-training/basic-android-kotlin-compose-training-tip-calculator</code>,
+          <code>test_solution</code> ág.
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      // Kotlin highlighter: tiny and good enough for these snippets.
+      const KW = new Set('package import class object fun val var if else when return internal private public true false null for in while'.split(' '));
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const RX = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(@[\w:]+)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+      function kotlin(src) {
+        let out = '', last = 0, m;
+        while ((m = RX.exec(src))) {
+          out += esc(src.slice(last, m.index));
+          last = RX.lastIndex;
+          const [all, cm, st, an, nu, id] = m;
+          if (cm) out += `<span class="tk-cm">${esc(cm)}</span>`;
+          else if (st) out += `<span class="tk-st">${esc(st).replace(/\$\{[^}]*\}|\$\w+/g, (t) => `<span class="tk-tpl">${t}</span>`)}</span>`;
+          else if (an) out += `<span class="tk-an">${an}</span>`;
+          else if (nu) out += `<span class="tk-nu">${nu}</span>`;
+          else if (KW.has(id)) out += `<span class="tk-kw">${id}</span>`;
+          else if (/^\s*[({]/.test(src.slice(last))) out += `<span class="tk-fn">${id}</span>`;
+          else if (/^[A-Z]/.test(id)) out += `<span class="tk-ty">${id}</span>`;
+          else out += esc(all);
+        }
+        return out + esc(src.slice(last));
+      }
+      function shell(src) {
+        return src.split('\n').map((l) => l.replace(/^(.*?)(#.*)?$/, (_, c, h) => esc(c) + (h ? `<span class="tk-cm">${esc(h)}</span>` : ''))).join('\n');
+      }
+
+      document.querySelectorAll('pre > code').forEach((code) => {
+        const src = code.textContent;
+        code.innerHTML = code.classList.contains('kt') ? kotlin(src) : shell(src);
+
+        const wrap = code.closest('.code');
+        if (!wrap) return;
+        let bar = wrap.querySelector('.file');
+        const btn = document.createElement('button');
+        btn.className = 'copy';
+        btn.type = 'button';
+        btn.textContent = 'másolás';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(src);
+            btn.textContent = 'másolva ✓';
+          } catch {
+            btn.textContent = 'nem sikerült';
+          }
+          setTimeout(() => (btn.textContent = 'másolás'), 1600);
+        });
+        if (bar) bar.appendChild(btn);
+        else {
+          btn.style.cssText = 'position:absolute;top:8px;right:8px;background:var(--ground-deep)';
+          wrap.appendChild(btn);
+        }
+      });
+
+      // Reading progress + active TOC entry
+      const bar = document.getElementById('progress');
+      const links = [...document.querySelectorAll('.toc a')];
+      const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
+      function onScroll() {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        bar.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+        let cur = 0;
+        sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+        links.forEach((a, i) => a.classList.toggle('on', i === cur));
+      }
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // On phones the TOC starts collapsed
+      if (matchMedia('(max-width: 999px)').matches) document.querySelector('.toc').open = false;
+    </script>
+  </body>
+</html>
