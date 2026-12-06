@@ -387,13 +387,38 @@ internal fun kovetkezoAlpha(jelenlegi: Float): Float {
 }</code></pre>
           </div>
 
-          <h3>3. A tesztfájlok</h3>
+          <h3>3. A local tesztfájl létrehozása</h3>
           <ol class="steps">
-            <li>A Project panelt állítsd <strong>Project</strong> nézetre (alapból Android).</li>
-            <li>Nyisd le: <code>app/src/test/java/com/example/parkolas</code>. A sablon már létrehozta, benne az <code>ExampleUnitTest.kt</code>. Ha nincs meg: jobb klikk a <code>src</code>-n → <strong>New → Directory</strong> → <code>test/java</code>, majd benne <strong>New → Package</strong> → <code>com.example.parkolas</code>.</li>
-            <li>Jobb klikk a <code>parkolas</code> csomagon → <strong>New → Kotlin Class/File</strong> → <code>ParkolasTests</code>.</li>
-            <li>Ugyanígy az <code>androidTest/java/com/example/parkolas</code> alá: <code>ParkolasUITests</code>.</li>
+            <li>Bal oldalt a Project panel tetején a legördülőt állítsd <strong>Android</strong>-ról <strong>Project</strong>-re. Így a valódi mappákat látod.</li>
+            <li>Nyisd le: <code>app → src → test → java → com.example.parkolas</code>. A sablon már létrehozta, benne az <code>ExampleUnitTest.kt</code>.</li>
+            <li>Jobb klikk a <code>com.example.parkolas</code> csomagon → <strong>New → Kotlin Class/File</strong>.</li>
+            <li>A felugró ablakban válaszd a <strong>Class</strong>-t, név: <code>ParkolasTests</code>, Enter.</li>
+            <li>Kész a <code>ParkolasTests.kt</code>, legfelül már ott a <code>package com.example.parkolas</code>. Ide jön az <a href="#local">05-ös rész</a> kódja.</li>
           </ol>
+
+          <h3>4. A UI tesztfájl létrehozása</h3>
+          <ol class="steps">
+            <li>Maradj <strong>Project</strong> nézetben, és nyisd le: <code>app → src → androidTest → java → com.example.parkolas</code>. A sablon ezt is létrehozta, benne az <code>ExampleInstrumentedTest.kt</code>.</li>
+            <li>Jobb klikk a <code>com.example.parkolas</code> csomagon <strong>az <code>androidTest</code> alatt</strong> (nem a <code>test</code> és nem a <code>main</code> alatt!) → <strong>New → Kotlin Class/File</strong>.</li>
+            <li>Válaszd a <strong>Class</strong>-t, név: <code>ParkolasUITests</code>, Enter.</li>
+            <li>Ellenőrizd a fájl tetején: <code>package com.example.parkolas</code>. Ide jön a <a href="#ui">07-es rész</a> kódja.</li>
+            <li>Ha a <code>createComposeRule</code> pirossal aláhúzott: rossz mappába került a fájl, vagy hiányzik a <code>ui-test-junit4</code> függőség (2. pont). Fájlt áthelyezni: húzd át egérrel a jó csomagba.</li>
+          </ol>
+
+          <h3>Ha nincs <code>test</code> vagy <code>androidTest</code> mappa</h3>
+          <p>Régebbi vagy kézzel létrehozott projektnél előfordul. Így pótolod (a példa az <code>androidTest</code>, a <code>test</code> ugyanígy megy):</p>
+          <ol class="steps">
+            <li>Project nézetben jobb klikk az <code>app → src</code> mappán → <strong>New → Directory</strong>.</li>
+            <li>A listában felajánlja az <code>androidTest/java</code>-t (és a <code>test/java</code>-t), kattints rá. Ha nem ajánlja fel, írd be kézzel: <code>androidTest/java</code>.</li>
+            <li>Jobb klikk az új <code>java</code> mappán → <strong>New → Package</strong> → <code>com.example.parkolas</code>.</li>
+            <li>Ezután jöhet a fenti lépések szerint a <code>ParkolasUITests</code>.</li>
+          </ol>
+          <div class="note">
+            <b>Honnan tudod, hogy jó helyen vagy?</b> <strong>Android</strong> nézetben a három csomag
+            így látszik: <code>com.example.parkolas</code>, <code>com.example.parkolas (androidTest)</code> és
+            <code>com.example.parkolas (test)</code>. A UI teszt az <code>(androidTest)</code>-osba
+            kerül, a local teszt a <code>(test)</code>-esbe. Project nézetben a tesztmappák zöld színűek.
+          </div>
         </section>
 
         <!-- 5 -->
