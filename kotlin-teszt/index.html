@@ -112,13 +112,13 @@
 
       :not(pre) > code {
         font-size: 0.88em; padding: 1px 6px; border-radius: 5px;
-        background: var(--raise); color: var(--ink-bright); white-space: nowrap;
+        background: var(--raise); color: var(--ink-bright);
       }
 
       /* ---------- code blocks ---------- */
       .code { position: relative; margin: 16px 0 22px; }
       .code .file {
-        display: flex; justify-content: space-between; align-items: center;
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
         padding: 7px 12px 7px 14px; font-size: 0.75rem; color: var(--dim);
         background: var(--raise); border: 1px solid var(--line); border-bottom: 0;
         border-radius: 10px 10px 0 0; font-variation-settings: 'MONO' 1;
@@ -131,7 +131,7 @@
         tab-size: 4;
       }
       .copy {
-        font: inherit; font-size: 0.7rem; color: var(--dim); cursor: pointer;
+        font: inherit; font-size: 0.7rem; color: var(--dim); cursor: pointer; flex: none;
         background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
       }
       .copy:hover { color: var(--ink); border-color: var(--dim); }
@@ -166,6 +166,7 @@
       }
       .note.warn { border-left-color: var(--rust); background: rgba(196, 111, 85, 0.08); }
       .note b { color: var(--ink-bright); }
+      .note > :last-child { margin-bottom: 0; }
 
       .steps { counter-reset: s; list-style: none; padding: 0; }
       .steps > li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
@@ -180,7 +181,11 @@
       table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
       th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
       th { color: var(--dim); font-weight: 500; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
-      td:first-child { white-space: nowrap; }
+      td.nw { white-space: nowrap; }
+      .tag { display: inline-block; font-size: 0.72rem; padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; font-variation-settings: 'MONO' 1; white-space: nowrap; }
+      .tag.l { color: var(--olive); }
+      .tag.u { color: var(--ochre); }
+      .tag.x { color: var(--dim); }
 
       details.qa {
         margin: 10px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
@@ -192,14 +197,13 @@
       details.qa > summary::-webkit-details-marker { display: none; }
       details.qa > summary::after { content: '+'; margin-left: auto; color: var(--ochre); font-variation-settings: 'MONO' 1; }
       details.qa[open] > summary::after { content: '−'; }
-      details.qa > summary .q { color: var(--ochre); font-size: 0.8rem; font-variation-settings: 'MONO' 1; }
+      details.qa > summary .q { color: var(--ochre); font-size: 0.8rem; font-variation-settings: 'MONO' 1; flex: none; }
       details.qa > div { padding: 0 16px 14px; }
       details.qa > div > :last-child { margin-bottom: 0; }
 
       .sheet { display: grid; gap: 10px; margin-top: 16px; }
       @media (min-width: 640px) { .sheet { grid-template-columns: 1fr 1fr; } }
       .sheet div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; }
-      .sheet code { white-space: normal !important; }
       .sheet span { display: block; color: var(--dim); font-size: 0.85rem; margin-top: 2px; }
 
       footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--dim); }
@@ -216,10 +220,12 @@
           <ol>
             <li><a href="#miert">Miért tesztelünk?</a></li>
             <li><a href="#fajtak">Két fajta teszt</a></li>
+            <li><a href="#app">Mit tesztelünk az appban?</a></li>
             <li><a href="#elokeszites">Előkészítés</a></li>
             <li><a href="#local">Local teszt</a></li>
             <li><a href="#assert">Assert függvények</a></li>
             <li><a href="#ui">UI teszt</a></li>
+            <li><a href="#szovegek">Szövegek keresése</a></li>
             <li><a href="#futtatas">Futtatás</a></li>
             <li><a href="#hibak">Gyakori hibák</a></li>
             <li><a href="#gyakorlas">Gyakorló feladatok</a></li>
@@ -231,16 +237,17 @@
 
       <main>
         <header>
-          <div class="kicker">Android Basics · Compose · Unit 2</div>
+          <div class="kicker">Android · Compose · Parkolás app</div>
           <h1>Kotlin tesztek <em>gyorstalpaló</em></h1>
           <p class="lede">
-            Automatizált tesztek a Tip Time appon: egy <strong>local teszt</strong> a
-            borravaló-számoló függvényre és egy <strong>UI teszt</strong>, ami végigkattintja a
-            képernyőt. Minden, ami a codelabban van, csak tömörebben, magyarul.
+            Automatizált tesztek a <strong>Parkolás</strong> appra: egy <strong>local teszt</strong>
+            a „Korábbi parkolásaim” gomb logikájára és <strong>UI tesztek</strong>, amik
+            végignyomkodják a képernyőt. Minden kód a te <code>MainActivity.kt</code>-dra és
+            <code>strings.xml</code>-edre van írva, bemásolható.
           </p>
           <p class="meta">
             Alap: <a href="https://developer.android.com/codelabs/basic-android-kotlin-compose-write-automated-tests" target="_blank" rel="noopener">Write automated tests (developer.android.com)</a>
-            · kb. 20 perc olvasás
+            · csomag: <code>com.example.parkolas</code> · kb. 20 perc olvasás
           </p>
         </header>
 
@@ -249,8 +256,8 @@
           <h2><span class="n">01</span>Miért tesztelünk?</h2>
           <p>
             A <strong>teszt</strong> kód, ami egy másik kódot ellenőriz: adott bemenetre a várt
-            kimenetet adja-e. Az <strong>automatizált</strong> tesztet nem ember kattintgatja,
-            hanem a gép futtatja, ezért gyors, pontos és bármikor újra lefuttatható.
+            kimenetet adja-e. Az <strong>automatizált</strong> tesztet nem ember nyomkodja, hanem a
+            gép futtatja, ezért gyors, pontos és bármikor újra lefuttatható.
           </p>
           <ul>
             <li>Kiderül, hogy a kód <strong>tényleg azt csinálja</strong>, amit gondolsz, még kiadás előtt.</li>
@@ -258,8 +265,8 @@
             <li>Ahogy nő az app, a kézi tesztelés egyre lassabb, és sok eszközön, sok Android-verzión kéne végigcsinálni.</li>
           </ul>
           <div class="note">
-            <b>Szabály a codelabból:</b> minden új funkcióhoz írj tesztet is, ne a végére hagyd.
-            A kézi tesztelésnek is megvan a helye, de nem helyettesíti az automatát.
+            <b>Szabály:</b> minden új funkcióhoz írj tesztet is, ne a végére hagyd. A kézi
+            tesztelésnek is megvan a helye, de nem helyettesíti az automatát.
           </div>
         </section>
 
@@ -273,375 +280,598 @@
               <ul>
                 <li>Kis kódrészletet tesztel közvetlenül: függvény, osztály, property.</li>
                 <li>A <strong>gépeden</strong> fut (JVM), nem kell hozzá telefon vagy emulátor.</li>
-                <li>Gyors, olcsó, Android Studio alapból tudja futtatni.</li>
+                <li>Gyors, de <strong>Composable-t nem tud</strong> tesztelni, csak sima Kotlin kódot.</li>
               </ul>
             </div>
             <div class="card">
               <h4>Instrumentation (UI) teszt</h4>
               <div class="where">src/androidTest/</div>
               <ul>
-                <li>Olyan részeket tesztel, amik az Android API-tól függenek, pl. a felületet.</li>
-                <li><strong>Eszközön vagy emulátoron</strong> fut: elindítja az appot, gépel, kattint, ellenőriz.</li>
+                <li>Az Androidtól függő részeket teszteli, pl. a felületet.</li>
+                <li><strong>Eszközön vagy emulátoron</strong> fut: betölti a felületet, kattint, ellenőriz.</li>
                 <li>A tesztkód külön APK-ba fordul, ami az app APK-ja mellé települ.</li>
               </ul>
             </div>
           </div>
-          <p>A mappaszerkezet (Project nézetben, nem Android nézetben látod így):</p>
+          <p>A mappaszerkezet (Project nézetben látod így, nem Android nézetben):</p>
 <pre class="tree">app/
 └── src/
-    ├── <b>main</b>/java/com/example/tiptime/
-    │   └── MainActivity.kt          <span class="hl">← az app kódja, itt a calculateTip()</span>
-    ├── <b>test</b>/java/com/example/tiptime/
-    │   └── TipCalculatorTests.kt    <span class="hl">← local teszt</span>
-    └── <b>androidTest</b>/java/com/example/tiptime/
-        └── TipUITests.kt            <span class="hl">← UI teszt</span></pre>
+    ├── <b>main</b>/java/com/example/parkolas/
+    │   └── MainActivity.kt          <span class="hl">← az app, itt a Greeting()</span>
+    ├── <b>test</b>/java/com/example/parkolas/
+    │   ├── ExampleUnitTest.kt       <span class="hl">← ezt a sablon már létrehozta</span>
+    │   └── ParkolasTests.kt         <span class="hl">← local teszt (te írod)</span>
+    └── <b>androidTest</b>/java/com/example/parkolas/
+        ├── ExampleInstrumentedTest.kt
+        └── ParkolasUITests.kt       <span class="hl">← UI teszt (te írod)</span></pre>
           <div class="note">
-            <b>Fontos:</b> a teszt csomagja (<code>com.example.tiptime</code>) ugyanaz, mint az
-            appé. Így a teszt látja az app <code>internal</code> függvényeit, és nem kell importálni őket.
+            <b>Fontos:</b> a teszt csomagja (<code>com.example.parkolas</code>) ugyanaz, mint az
+            appé. Így a teszt látja a <code>Greeting()</code>-et és az <code>internal</code>
+            függvényeket, és nem kell importálni őket.
           </div>
         </section>
 
         <!-- 3 -->
-        <section id="elokeszites">
-          <h2><span class="n">03</span>Előkészítés</h2>
-          <p>
-            A Tip Time appban a <code>calculateTip()</code> eredetileg <code>private</code>, így a
-            teszt nem éri el. Átírjuk <code>internal</code>-ra, és rátesszük a
-            <code>@VisibleForTesting</code> annotációt:
-          </p>
-          <div class="code">
-            <div class="file"><span>main/…/MainActivity.kt</span></div>
-<pre><code class="kt">@VisibleForTesting                         // jelzés: csak a teszt miatt látható
-internal fun calculateTip(amount: Double, tipPercent: Double = 15.0, roundUp: Boolean): String {
-    var tip = tipPercent / 100 * amount
-    if (roundUp) {
-        tip = kotlin.math.ceil(tip)
-    }
-    return NumberFormat.getCurrencyInstance().format(tip)
-}</code></pre>
+        <section id="app">
+          <h2><span class="n">03</span>Mit tesztelünk az appban?</h2>
+          <p>Végigmegyünk a képernyőn, és megnézzük, mit lehet és érdemes tesztelni:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Elem az appban</th><th>Mit ellenőrzünk</th><th>Teszt</th></tr></thead>
+              <tbody>
+                <tr><td>„Nincs érvényes parkolásod!”</td><td>indításkor ott van</td><td><span class="tag u">UI</span></td></tr>
+                <tr><td>„Van érvényes parkolásod”</td><td>indításkor <em>nincs</em> ott</td><td><span class="tag u">UI</span></td></tr>
+                <tr><td>SMS-es leírás</td><td>ott van</td><td><span class="tag u">UI</span></td></tr>
+                <tr><td>„Új parkolás indítása” gomb</td><td>ott van és kattintható (most még nem csinál semmit)</td><td><span class="tag u">UI</span></td></tr>
+                <tr><td>„Zárt téri parkolás fizetése” gomb</td><td>kattintásra megjelenik a „Nincs szabad parkolóhely”, újabb kattintásra eltűnik</td><td><span class="tag u">UI</span></td></tr>
+                <tr><td>„Korábbi parkolásaim” gomb</td><td>a lista átlátszósága 0.1 ↔ 1.0 között vált</td><td><span class="tag l">local</span></td></tr>
+                <tr><td>Piros / sárga / zöld zóna sor</td><td>mindhárom ott van</td><td><span class="tag u">UI</span></td></tr>
+                <tr><td>Háttérkép</td><td>nem kereshető, mert <code>contentDescription = null</code></td><td><span class="tag x">—</span></td></tr>
+              </tbody>
+            </table>
           </div>
-          <ul>
-            <li><code>internal</code>: a modulon belül mindenhol látszik, a tesztekben is.</li>
-            <li><code>@VisibleForTesting</code>: dokumentálja, hogy ez <em>csak a tesztelés miatt</em> nem privát. A lint figyelmeztet, ha az app más része használni kezdené.</li>
-          </ul>
-          <h3>Mappák létrehozása</h3>
-          <ol class="steps">
-            <li>A Project panelt állítsd <strong>Project</strong> nézetre (alapból Android).</li>
-            <li>Jobb klikk a <code>src</code> mappán → <strong>New → Directory</strong> → válaszd a <code>test/java</code>-t (UI teszthez az <code>androidTest/java</code>-t).</li>
-            <li>A <code>java</code> mappán belül hozd létre a <code>com.example.tiptime</code> csomagot (New → Package).</li>
-            <li>A csomagon jobb klikk → <strong>New → Kotlin Class/File</strong> → név: <code>TipCalculatorTests</code>.</li>
-          </ol>
+          <div class="note warn">
+            <b>Miért local teszt az átlátszóság?</b> A UI teszt azt tudja megnézni, hogy egy szöveg
+            <em>létezik-e</em>, az <code>alpha</code> értékét nem. A 0.1-es halvány szöveg is
+            „létezik” és „látszik” a teszt szerint. Ezért kiszedjük a váltás logikáját egy sima
+            függvénybe, és azt teszteljük local teszttel.
+          </div>
         </section>
 
         <!-- 4 -->
+        <section id="elokeszites">
+          <h2><span class="n">04</span>Előkészítés</h2>
+          <h3>1. A logika kiemelése függvénybe</h3>
+          <p>
+            Most a „Korábbi parkolásaim” gomb logikája az <code>onClick</code>-ban van, oda a teszt
+            nem fér hozzá. Írj egy függvényt a <code>MainActivity.kt</code> aljára (a
+            <code>Greeting</code>-en kívül), és a gomb ezt hívja:
+          </p>
+          <div class="code">
+            <div class="file"><span>main/…/MainActivity.kt — új függvény a fájl végén</span></div>
+<pre><code class="kt">import androidx.annotation.VisibleForTesting       // fent, a többi import közé
+
+@VisibleForTesting                                  // jelzés: csak a teszt miatt látható
+internal fun kovetkezoAlpha(jelenlegi: Float): Float {
+    return if (jelenlegi == 0.1F) 1.0F else 0.1F
+}</code></pre>
+          </div>
+          <div class="code">
+            <div class="file"><span>main/…/MainActivity.kt — a gomb a Greeting()-ben</span></div>
+<pre><code class="kt">Button(
+    // régi: onClick = {if(korabbi == 0.1F) korabbi = 1.0F else korabbi = 0.1F},
+    onClick = { korabbi = kovetkezoAlpha(korabbi) },
+    shape = RoundedCornerShape(1.dp),
+    ...</code></pre>
+          </div>
+          <ul>
+            <li>Az app ugyanúgy működik, csak a logika most külön, tesztelhető helyen van.</li>
+            <li><code>internal</code>: a modulon belül mindenhol látszik, a tesztekben is. <code>private</code>-tal a teszt nem érné el.</li>
+            <li><code>@VisibleForTesting</code>: jelzi, hogy <em>csak a tesztelés miatt</em> nem privát.</li>
+          </ul>
+
+          <h3>2. Függőségek</h3>
+          <p>
+            Az <strong>Empty Activity</strong> sablon ezeket alapból beleteszi az
+            <code>app/build.gradle.kts</code>-be, de nézd meg, hogy ott vannak-e (a pontos forma
+            lehet <code>libs.…</code> is, az ugyanaz):
+          </p>
+          <div class="code">
+            <div class="file"><span>app/build.gradle.kts</span></div>
+<pre><code class="kt">dependencies {
+    testImplementation("junit:junit:4.13.2")                         // local tesztek
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")   // createComposeRule
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}</code></pre>
+          </div>
+
+          <h3>3. A tesztfájlok</h3>
+          <ol class="steps">
+            <li>A Project panelt állítsd <strong>Project</strong> nézetre (alapból Android).</li>
+            <li>Nyisd le: <code>app/src/test/java/com/example/parkolas</code>. A sablon már létrehozta, benne az <code>ExampleUnitTest.kt</code>. Ha nincs meg: jobb klikk a <code>src</code>-n → <strong>New → Directory</strong> → <code>test/java</code>, majd benne <strong>New → Package</strong> → <code>com.example.parkolas</code>.</li>
+            <li>Jobb klikk a <code>parkolas</code> csomagon → <strong>New → Kotlin Class/File</strong> → <code>ParkolasTests</code>.</li>
+            <li>Ugyanígy az <code>androidTest/java/com/example/parkolas</code> alá: <code>ParkolasUITests</code>.</li>
+          </ol>
+        </section>
+
+        <!-- 5 -->
         <section id="local">
-          <h2><span class="n">04</span>Local teszt</h2>
+          <h2><span class="n">05</span>Local teszt</h2>
           <p>Amit minden tesztre érdemes megjegyezni:</p>
           <ul>
             <li>A teszt egy <strong>függvény</strong>, rajta a <code>@Test</code> annotáció (<code>org.junit.Test</code>).</li>
-            <li>A neve mondja meg, <strong>mit</strong> tesztel és mi a várt eredmény: <code>calculateTip_20PercentNoRoundup</code>.</li>
-            <li>Nem érdekli, <em>hogyan</em> működik a kód, csak az, hogy adott bemenetre jó-e a kimenet. Nincs benne app-logika.</li>
+            <li>A neve mondja meg, <strong>mit</strong> tesztel és mi a várt eredmény: <code>kovetkezoAlpha_halvanybolTeljes</code>.</li>
+            <li>Nem érdekli, <em>hogyan</em> működik a kód, csak az, hogy adott bemenetre jó-e a kimenet.</li>
             <li>Általában egy <strong>assertion</strong>-nel végződik (<code>assertEquals</code>, <code>assertTrue</code>…).</li>
           </ul>
 
-          <h3>A feladat</h3>
-          <p>10 dolláros számla, 20% borravaló, kerekítés nélkül → <strong>2 dollár</strong>.</p>
-
           <div class="code">
-            <div class="file"><span>test/…/TipCalculatorTests.kt</span></div>
-<pre><code class="kt">package com.example.tiptime
+            <div class="file"><span>test/…/ParkolasTests.kt</span></div>
+<pre><code class="kt">package com.example.parkolas
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.text.NumberFormat
 
-class TipCalculatorTests {
+class ParkolasTests {
 
-    @Test                                                   // ① ez egy teszt
-    fun calculateTip_20PercentNoRoundup() {
-        val amount = 10.00                                  // ② bemenetek
-        val tipPercent = 20.00
-        val expectedTip = NumberFormat.getCurrencyInstance().format(2)   // ③ várt érték
-        val actualTip = calculateTip(amount = amount, tipPercent = tipPercent, false)  // ④ valódi
-        assertEquals(expectedTip, actualTip)                // ⑤ egyezik?
+    @Test                                               // ① ez egy teszt
+    fun kovetkezoAlpha_halvanybolTeljes() {
+        val jelenlegi = 0.1F                            // ② bemenet: halvány a lista
+        val vart = 1.0F                                 // ③ várt: teljesen látszik
+        val valodi = kovetkezoAlpha(jelenlegi)          // ④ a függvény válasza
+        assertEquals(vart, valodi, 0.001F)              // ⑤ egyezik?
+    }
+
+    @Test
+    fun kovetkezoAlpha_teljesbolHalvany() {
+        val valodi = kovetkezoAlpha(1.0F)
+        assertEquals(0.1F, valodi, 0.001F)
+    }
+
+    @Test
+    fun kovetkezoAlpha_ketKattintasUtanVissza() {
+        val elso = kovetkezoAlpha(0.1F)                 // 1. kattintás: 1.0
+        val masodik = kovetkezoAlpha(elso)              // 2. kattintás: 0.1
+        assertEquals(0.1F, masodik, 0.001F)
     }
 }</code></pre>
           </div>
           <ol>
             <li><strong>@Test</strong>: a JUnit ebből tudja, hogy ezt futtatnia kell.</li>
-            <li><strong>Bemenetek</strong> konstansként, hogy olvasható legyen.</li>
-            <li><strong>Várt érték</strong>: az app a készülék nyelvi beállítása (locale) szerint formáz pénznemet, ezért a teszt is <code>NumberFormat.getCurrencyInstance()</code>-t használ. Ha beégetnéd, hogy <code>"$2.00"</code>, magyar gépen <code>"2,00 Ft"</code> jönne ki, és elbukna.</li>
-            <li><strong>Valódi érték</strong>: meghívjuk a tesztelt függvényt ugyanazokkal a paraméterekkel, amivel az app is hívná. <code>roundUp = false</code>, mert a várt érték nem kerekített.</li>
-            <li><strong>assertEquals(várt, valódi)</strong>: ha egyezik, zöld; ha nem, piros, és kiírja mindkét értéket. A sorrend számít: első a várt, második a valódi, különben a hibaüzenet fordítva mutatja.</li>
+            <li><strong>Bemenet</strong>: ez a <code>korabbi</code> változó induló értéke (<code>0.1F</code>).</li>
+            <li><strong>Várt érték</strong>: egy kattintás után a lista teljesen látszik (<code>1.0F</code>).</li>
+            <li><strong>Valódi érték</strong>: meghívjuk a tesztelt függvényt.</li>
+            <li><strong>assertEquals(várt, valódi, tűrés)</strong>: <code>Float</code>-nál a harmadik paraméter a megengedett eltérés, mert a tört számok nem pontosak. A sorrend számít: első a várt, második a valódi, különben a hibaüzenet fordítva mutatja.</li>
           </ol>
           <div class="note">
-            <b>Minta, amit minden tesztnél követhetsz:</b> előkészítés (bemenetek) → végrehajtás
-            (függvényhívás) → ellenőrzés (assert). Angolul ez az <em>Arrange – Act – Assert</em>.
+            <b>Minta, amit minden tesztnél követhetsz:</b> előkészítés (bemenet) → végrehajtás
+            (függvényhívás vagy kattintás) → ellenőrzés (assert). Angolul ez az
+            <em>Arrange – Act – Assert</em>.
           </div>
         </section>
 
-        <!-- 5 -->
+        <!-- 6 -->
         <section id="assert">
-          <h2><span class="n">05</span>Assert függvények</h2>
-          <p>Mind az <code>org.junit.Assert</code>-ból jön. Assertet szinte csak tesztben használunk, app-kódban ritka.</p>
+          <h2><span class="n">06</span>Assert függvények</h2>
+          <p>Mind az <code>org.junit.Assert</code>-ból jön, local tesztben használod.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Függvény</th><th>Akkor zöld, ha…</th></tr></thead>
               <tbody>
-                <tr><td><code>assertEquals(a, b)</code></td><td>a két érték egyenlő</td></tr>
-                <tr><td><code>assertNotEquals(a, b)</code></td><td>a két érték különbözik</td></tr>
-                <tr><td><code>assertTrue(x)</code></td><td>a feltétel igaz</td></tr>
-                <tr><td><code>assertFalse(x)</code></td><td>a feltétel hamis</td></tr>
-                <tr><td><code>assertNull(x)</code></td><td>az érték <code>null</code></td></tr>
-                <tr><td><code>assertNotNull(x)</code></td><td>az érték nem <code>null</code></td></tr>
-                <tr><td><code>assertThat(x, matcher)</code></td><td>az érték megfelel egy feltételnek (Hamcrest matcher, pl. <code>containsString</code>)</td></tr>
+                <tr><td class="nw"><code>assertEquals(a, b)</code></td><td>a két érték egyenlő (<code>String</code>, <code>Int</code>, <code>Boolean</code>)</td></tr>
+                <tr><td class="nw"><code>assertEquals(a, b, tűrés)</code></td><td>két <code>Float</code> / <code>Double</code> legfeljebb ennyivel tér el</td></tr>
+                <tr><td class="nw"><code>assertNotEquals(a, b)</code></td><td>a két érték különbözik</td></tr>
+                <tr><td class="nw"><code>assertTrue(x)</code></td><td>a feltétel igaz</td></tr>
+                <tr><td class="nw"><code>assertFalse(x)</code></td><td>a feltétel hamis</td></tr>
+                <tr><td class="nw"><code>assertNull(x)</code></td><td>az érték <code>null</code></td></tr>
+                <tr><td class="nw"><code>assertNotNull(x)</code></td><td>az érték nem <code>null</code></td></tr>
               </tbody>
             </table>
           </div>
-          <p>Tört számoknál (<code>Double</code>) adj meg tűrést, mert a lebegőpontos számok nem pontosak: <code>assertEquals(0.3, 0.1 + 0.2, 0.0001)</code>.</p>
+          <p>Példa a másik kettőre: <code>assertTrue(kovetkezoAlpha(0.1F) &gt; 0.5F)</code>, <code>assertNotEquals(0.1F, kovetkezoAlpha(0.1F))</code>.</p>
         </section>
 
-        <!-- 6 -->
+        <!-- 7 -->
         <section id="ui">
-          <h2><span class="n">06</span>UI teszt (instrumentation)</h2>
+          <h2><span class="n">07</span>UI teszt (instrumentation)</h2>
           <p>
-            Ez már az app <strong>futó felületét</strong> teszteli. Először be kell tölteni a
-            felületet (ahogy a <code>MainActivity</code> <code>onCreate()</code>-je teszi), aztán
-            megkeressük az elemeket, beleírunk, és megnézzük, megjelent-e a jó szöveg.
+            Ez az app <strong>futó felületét</strong> teszteli. Először betöltjük a felületet,
+            ugyanúgy, ahogy a <code>MainActivity</code> <code>onCreate()</code>-je teszi
+            (<code>ParkolasTheme { Greeting() }</code>), aztán megkeressük az elemeket a
+            szövegük alapján, kattintunk, és ellenőrzünk.
           </p>
 
           <div class="code">
-            <div class="file"><span>androidTest/…/TipUITests.kt</span></div>
-<pre><code class="kt">package com.example.tiptime
+            <div class="file"><span>androidTest/…/ParkolasUITests.kt</span></div>
+<pre><code class="kt">package com.example.parkolas
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTextInput
-import com.example.tiptime.ui.theme.TipTimeTheme
+import androidx.compose.ui.test.performClick
+import com.example.parkolas.ui.theme.ParkolasTheme
 import org.junit.Rule
 import org.junit.Test
-import java.text.NumberFormat
 
-class TipUITests {
+class ParkolasUITests {
 
     @get:Rule                                              // ① szabály: kezeli a Compose-t
     val composeTestRule = createComposeRule()
 
     @Test
-    fun calculate_20_percent_tip() {
+    fun indulaskor_nincs_ervenyes_parkolas() {
         composeTestRule.setContent {                       // ② felület betöltése
-            TipTimeTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    TipTimeLayout()
-                }
+            ParkolasTheme {
+                Greeting()
             }
         }
-        composeTestRule.onNodeWithText("Bill Amount")      // ③ elem keresése felirat alapján
-            .performTextInput("10")                        // ④ gépelés
-        composeTestRule.onNodeWithText("Tip Percentage")
-            .performTextInput("20")
-        val expectedTip = NumberFormat.getCurrencyInstance().format(2)
-        composeTestRule.onNodeWithText("Tip Amount: $expectedTip")   // ⑤ megjelent?
-            .assertExists("No node with this text was found.")
+        composeTestRule.onNodeWithText("Nincs érvényes parkolásod!")   // ③ keresés
+            .assertExists()                                             // ④ ellenőrzés
+        composeTestRule.onNodeWithText("Van érvényes parkolásod")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun zart_parkolas_gomb_kiirja_hogy_nincs_hely() {
+        composeTestRule.setContent {
+            ParkolasTheme {
+                Greeting()
+            }
+        }
+        composeTestRule.onNodeWithText("Nincs szabad parkolóhely")
+            .assertDoesNotExist()                          // kattintás előtt nincs ott
+        composeTestRule.onNodeWithText("Zárt téri parkolás fizetése")
+            .performClick()                                // ⑤ kattintás
+        composeTestRule.onNodeWithText("Nincs szabad parkolóhely")
+            .assertExists("Kattintás után meg kellett volna jelennie.")
+    }
+
+    @Test
+    fun zart_parkolas_masodik_kattintasra_eltunik() {
+        composeTestRule.setContent {
+            ParkolasTheme {
+                Greeting()
+            }
+        }
+        val gomb = composeTestRule.onNodeWithText("Zárt téri parkolás fizetése")
+        gomb.performClick()
+        gomb.performClick()
+        composeTestRule.onNodeWithText("Nincs szabad parkolóhely")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun uj_parkolas_gomb_kattinthato() {
+        composeTestRule.setContent {
+            ParkolasTheme {
+                Greeting()
+            }
+        }
+        composeTestRule.onNodeWithText("Új parkolás indítása")
+            .assertExists()
+            .assertHasClickAction()                        // van onClick-je
+    }
+
+    @Test
+    fun korabbi_parkolasok_listaja_megvan() {
+        composeTestRule.setContent {
+            ParkolasTheme {
+                Greeting()
+            }
+        }
+        composeTestRule.onNodeWithText("Korábbi parkolásaim").performClick()
+        // a sorok többsorosak (\n), ezért csak egy részletre keresünk
+        composeTestRule.onNodeWithText("Veszprém piros zóna", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Veszprém sárga zóna", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Veszprém zöld zóna", substring = true).assertExists()
     }
 }</code></pre>
           </div>
           <ol>
             <li><strong>Rule (szabály)</strong>: a <code>createComposeRule()</code> minden teszt előtt előkészít egy üres Compose-környezetet, utána takarít. A <code>@get:Rule</code> azért kell, mert Kotlinban a <code>val</code> property, a JUnit viszont a <em>getterre</em> várja az annotációt. Sima <code>@Rule</code>-lal hibát kapsz.</li>
-            <li><strong>setContent</strong>: ide jön, amit tesztelni akarsz. Itt a teljes <code>TipTimeLayout()</code> a témával együtt.</li>
-            <li><strong>Node</strong>: Compose tesztben a felület elemei „csomópontok”. Az <code>onNodeWithText()</code> a látható szöveg (itt a TextField címkéje) alapján keres.</li>
-            <li><strong>Akció</strong>: <code>performTextInput()</code> beír, <code>performClick()</code> kattint.</li>
-            <li><strong>Ellenőrzés</strong>: itt az assert közvetlenül a node-on van. Az <code>assertExists()</code> elbukik, ha nincs ilyen szövegű elem; a paraméter a hibaüzenet.</li>
+            <li><strong>setContent</strong>: ide jön, amit tesztelni akarsz, itt a <code>Greeting()</code> a témával. Minden tesztben újra kell, mert minden teszt tiszta lappal indul (ezért nem emlékszik az előző teszt kattintásaira).</li>
+            <li><strong>Node</strong>: Compose tesztben a felület elemei „csomópontok”. Az <code>onNodeWithText()</code> a látható szöveg alapján keres. Gombnál a gomb <em>felirata</em> alapján találod meg magát a gombot.</li>
+            <li><strong>Ellenőrzés</strong>: itt az assert közvetlenül a node-on van. <code>assertExists()</code>: van ilyen elem. <code>assertDoesNotExist()</code>: nincs. A zárójelbe írt szöveg a hibaüzenet, ha elbukik (nem kötelező).</li>
+            <li><strong>Akció</strong>: <code>performClick()</code> rákattint. A teszt magától megvárja, hogy a felület frissüljön (a <code>szabad</code> változó átáll, megjelenik a szöveg).</li>
           </ol>
           <div class="note">
             Ugyanaz a <code>@Test</code> annotáció mindkét helyen: a <code>test</code> mappában local
-            tesztet, az <code>androidTest</code> mappában instrumentation tesztet jelöl. A mappa dönti el, hol fut.
+            tesztet, az <code>androidTest</code> mappában UI tesztet jelöl. A mappa dönti el, hol fut.
           </div>
-          <h3>Gyakran kellő további hívások</h3>
+          <h3>Gyakran kellő hívások</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Hívás</th><th>Mit csinál</th></tr></thead>
               <tbody>
-                <tr><td><code>onNodeWithText("…")</code></td><td>elem keresése szöveg alapján</td></tr>
-                <tr><td><code>onNodeWithContentDescription("…")</code></td><td>keresés leírás alapján (ikonoknál)</td></tr>
-                <tr><td><code>onNodeWithTag("…")</code></td><td>keresés <code>Modifier.testTag("…")</code> alapján</td></tr>
-                <tr><td><code>performTextInput("…")</code></td><td>szöveg beírása</td></tr>
-                <tr><td><code>performClick()</code></td><td>kattintás</td></tr>
-                <tr><td><code>assertExists()</code></td><td>az elem létezik</td></tr>
-                <tr><td><code>assertIsDisplayed()</code></td><td>az elem látszik is a képernyőn</td></tr>
-                <tr><td><code>assertTextEquals("…")</code></td><td>az elem szövege pontosan ez</td></tr>
+                <tr><td class="nw"><code>onNodeWithText("…")</code></td><td>elem keresése pontos szöveg alapján</td></tr>
+                <tr><td class="nw"><code>onNodeWithText("…", substring = true)</code></td><td>keresés szövegrészletre</td></tr>
+                <tr><td class="nw"><code>onNodeWithContentDescription("…")</code></td><td>keresés leírás alapján (képeknél, ikonoknál)</td></tr>
+                <tr><td class="nw"><code>onNodeWithTag("…")</code></td><td>keresés <code>Modifier.testTag("…")</code> alapján</td></tr>
+                <tr><td class="nw"><code>performClick()</code></td><td>kattintás</td></tr>
+                <tr><td class="nw"><code>performTextInput("…")</code></td><td>szöveg beírása (TextField-be)</td></tr>
+                <tr><td class="nw"><code>assertExists()</code></td><td>az elem létezik</td></tr>
+                <tr><td class="nw"><code>assertDoesNotExist()</code></td><td>az elem nem létezik</td></tr>
+                <tr><td class="nw"><code>assertIsDisplayed()</code></td><td>az elem látszik is a képernyőn (nincs kigörgetve)</td></tr>
+                <tr><td class="nw"><code>assertHasClickAction()</code></td><td>az elemre lehet kattintani</td></tr>
               </tbody>
             </table>
-          </div>
-        </section>
-
-        <!-- 7 -->
-        <section id="futtatas">
-          <h2><span class="n">07</span>Futtatás</h2>
-          <h3>Android Studióban</h3>
-          <ul>
-            <li>Az osztály és minden tesztfüggvény mellett zöld <strong>▶</strong> nyíl van a margón.</li>
-            <li>A <strong>függvény</strong> melletti nyíl csak azt az egy tesztet futtatja, az <strong>osztály</strong> melletti mindet.</li>
-            <li>Kattints → <strong>Run 'TipCalculatorTests'</strong>. Az eredmény lent, a Run panelben jelenik meg: zöld pipa vagy piros X.</li>
-            <li>UI tesztnél előbb indíts el egy emulátort, vagy dugd be a telefont.</li>
-          </ul>
-          <h3>Parancssorból</h3>
-          <div class="code">
-            <div class="file"><span>terminal</span></div>
-<pre><code class="sh">./gradlew test                    # összes local teszt
-./gradlew connectedAndroidTest    # összes UI teszt (kell eszköz vagy emulátor)</code></pre>
-          </div>
-          <h3>Függőségek</h3>
-          <p>A Tip Time kezdőprojektben ezek már benne vannak. Ha saját projektben hiányoznak, az <code>app/build.gradle.kts</code>-be:</p>
-          <div class="code">
-            <div class="file"><span>app/build.gradle.kts</span></div>
-<pre><code class="kt">dependencies {
-    testImplementation("junit:junit:4.13.2")                       // local tesztek
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")  // createComposeRule
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
-}</code></pre>
           </div>
         </section>
 
         <!-- 8 -->
+        <section id="szovegek">
+          <h2><span class="n">08</span>Szövegek keresése</h2>
+          <p>
+            A legtöbb bukott UI teszt oka, hogy a keresett szöveg nem egyezik
+            <strong>pontosan</strong> azzal, ami a képernyőn van. A te <code>strings.xml</code>-edben
+            három trükkös eset van:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>String</th><th>Mi a gond</th><th>Megoldás</th></tr></thead>
+              <tbody>
+                <tr><td class="nw"><code>SMS</code></td><td>Idézőjelek között van, és a végén szóköz áll. Az Android leveszi az idézőjeleket, de a szóköz megmarad. Ráadásul nagyon hosszú.</td><td><code>substring = true</code> egy részlettel</td></tr>
+                <tr><td class="nw"><code>piros</code>, <code>sarga</code>, <code>zold</code></td><td><code>\n</code> sortörés van bennük, ezt beírni a tesztbe macerás.</td><td><code>substring = true</code></td></tr>
+                <tr><td class="nw">„Nincs szabad parkolóhely”</td><td>Nincs a <code>strings.xml</code>-ben, közvetlenül a Kotlin kódban van.</td><td>szó szerint így kell keresni</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code">
+            <div class="file"><span>SMS-es leírás tesztje</span></div>
+<pre><code class="kt">@Test
+fun sms_leiras_megjelenik() {
+    composeTestRule.setContent {
+        ParkolasTheme {
+            Greeting()
+        }
+    }
+    composeTestRule.onNodeWithText("SMS-ek küldése nélkül", substring = true)
+        .assertExists()
+}</code></pre>
+          </div>
+          <div class="note warn">
+            <b>Vigyázz a <code>substring</code>-gel:</b> ha a részlet több elemben is szerepel, a
+            teszt elbukik: <em>„Expected exactly '1' node but found '5' nodes”</em>. Például a
+            <code>"parkolás"</code> részlet szerepel a címben, az SMS-szövegben és mindhárom gombon.
+            Olyan részletet válassz, ami csak egy helyen van.
+          </div>
+
+          <h3>Profi változat: szöveg a strings.xml-ből</h3>
+          <p>
+            Ha nem akarod kézzel begépelni a szöveget, kérd el az <code>R.string</code>-ből. Ehhez
+            a rule-t <code>createAndroidComposeRule</code>-ra cseréled, így hozzáférsz az
+            <code>activity</code>-hez és a <code>getString()</code>-hez. Ez mindig pontosan egyezik,
+            az idézőjeles, szóközös, sortöréses stringeknél is:
+          </p>
+          <div class="code">
+            <div class="file"><span>androidTest/…/ParkolasStringTests.kt</span></div>
+<pre><code class="kt">package com.example.parkolas
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import com.example.parkolas.ui.theme.ParkolasTheme
+import org.junit.Rule
+import org.junit.Test
+
+class ParkolasStringTests {
+
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule&lt;ComponentActivity&gt;()
+
+    @Test
+    fun minden_szoveg_megjelenik() {
+        composeTestRule.setContent {
+            ParkolasTheme {
+                Greeting()
+            }
+        }
+        val activity = composeTestRule.activity
+        composeTestRule.onNodeWithText(activity.getString(R.string.nincs_ervenyes)).assertExists()
+        composeTestRule.onNodeWithText(activity.getString(R.string.SMS)).assertExists()
+        composeTestRule.onNodeWithText(activity.getString(R.string.piros)).assertExists()
+        composeTestRule.onNodeWithText(activity.getString(R.string.sarga)).assertExists()
+        composeTestRule.onNodeWithText(activity.getString(R.string.zold)).assertExists()
+    }
+}</code></pre>
+          </div>
+          <div class="note">
+            <b>Harmadik lehetőség:</b> <code>createAndroidComposeRule&lt;MainActivity&gt;()</code>
+            magát a <code>MainActivity</code>-t indítja el, ilyenkor <strong>nem kell</strong>
+            (és nem is szabad) <code>setContent</code>-et hívni, mert az
+            <code>onCreate()</code> már megtette. Ha mégis hívod, a teszt hibával leáll.
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="futtatas">
+          <h2><span class="n">09</span>Futtatás</h2>
+          <h3>Android Studióban</h3>
+          <ul>
+            <li>Az osztály és minden tesztfüggvény mellett zöld <strong>▶</strong> nyíl van a margón.</li>
+            <li>A <strong>függvény</strong> melletti nyíl csak azt az egy tesztet futtatja, az <strong>osztály</strong> melletti mindet.</li>
+            <li>Kattints → <strong>Run 'ParkolasTests'</strong>. Az eredmény lent, a Run panelben jelenik meg: zöld pipa vagy piros X.</li>
+            <li>UI tesztnél előbb indíts el egy emulátort, vagy dugd be a telefont. Futás közben látod is, ahogy a teszt nyomkodja az appot.</li>
+            <li>Jobb klikk a <code>parkolas</code> csomagon a <code>test</code> vagy <code>androidTest</code> alatt → <strong>Run 'Tests in …'</strong>: az összes teszt egyszerre.</li>
+          </ul>
+          <h3>Parancssorból</h3>
+          <div class="code">
+            <div class="file"><span>terminal (Android Studio alul: Terminal fül)</span></div>
+<pre><code class="sh">./gradlew test                    # összes local teszt
+./gradlew connectedAndroidTest    # összes UI teszt (kell eszköz vagy emulátor)</code></pre>
+          </div>
+          <p>Windowson <code>gradlew test</code> és <code>gradlew connectedAndroidTest</code>, a <code>./</code> nélkül.</p>
+        </section>
+
+        <!-- 10 -->
         <section id="hibak">
-          <h2><span class="n">08</span>Gyakori hibák</h2>
+          <h2><span class="n">10</span>Gyakori hibák</h2>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Tünet</th><th>Ok és megoldás</th></tr></thead>
               <tbody>
-                <tr><td><code>Unresolved reference: calculateTip</code></td><td>A függvény még <code>private</code>, vagy a teszt más csomagban van. Legyen <code>internal</code>, a csomag pedig <code>com.example.tiptime</code>.</td></tr>
-                <tr><td>Elbukik, pedig jónak tűnik</td><td>Beégetett <code>"$2.00"</code> vs. a gép locale-ja. Használd a <code>NumberFormat.getCurrencyInstance()</code>-t.</td></tr>
-                <tr><td><code>assertExists</code> elbukik</td><td>A szövegnek <strong>pontosan</strong> egyeznie kell: kis- és nagybetű, szóköz, kettőspont. Nézd meg a <code>strings.xml</code>-ben.</td></tr>
+                <tr><td><code>Unresolved reference: kovetkezoAlpha</code></td><td>A függvény <code>private</code>, a <code>Greeting</code>-en belül van, vagy a teszt más csomagban van. Legyen <code>internal</code>, a fájl legfelső szintjén, a teszt csomagja pedig <code>com.example.parkolas</code>.</td></tr>
+                <tr><td><code>assertExists</code> elbukik</td><td>A szövegnek <strong>pontosan</strong> egyeznie kell: ékezet (á, é, ó), kis- és nagybetű, felkiáltójel, szóköz. „Nincs érvényes parkolásod<strong>!</strong>” a végén felkiáltójellel.</td></tr>
+                <tr><td>„Expected exactly '1' node but found '2'”</td><td>A szöveg (vagy <code>substring</code> részlet) több elemben is szerepel. Válassz egyedibb szöveget.</td></tr>
+                <tr><td>Float-nál elbukik, pedig majdnem egyezik (<code>expected:&lt;0.3&gt; but was:&lt;0.30000001&gt;</code>)</td><td>A tört számok nem pontosak. Add meg a tűrést harmadik paraméterként: <code>assertEquals(1.0F, valodi, 0.001F)</code>.</td></tr>
                 <tr><td>Rule-hiba induláskor</td><td><code>@Rule</code> helyett <code>@get:Rule</code> kell.</td></tr>
+                <tr><td><code>Unresolved reference: Greeting</code> vagy <code>ParkolasTheme</code></td><td>Rossz a csomag a tesztfájl tetején, vagy hiányzik az <code>import com.example.parkolas.ui.theme.ParkolasTheme</code>.</td></tr>
                 <tr><td>Nincs ▶ nyíl a margón</td><td>Rossz mappában van a fájl, vagy hiányzik a <code>@Test</code>.</td></tr>
                 <tr><td>UI teszt nem indul</td><td>Nincs futó emulátor vagy csatlakoztatott eszköz.</td></tr>
                 <tr><td><code>createComposeRule</code> nem található</td><td>A teszt a <code>test</code> mappában van az <code>androidTest</code> helyett.</td></tr>
+                <tr><td>„Cannot call setContent twice per test!”</td><td><code>createAndroidComposeRule&lt;MainActivity&gt;()</code> mellett hívtál <code>setContent</code>-et. Hagyd ki, vagy használj <code>createComposeRule()</code>-t.</td></tr>
+                <tr><td>A háttérkép nem található</td><td><code>contentDescription = null</code>, így nincs mire keresni. Ha tesztelni kell, adj neki leírást, pl. <code>contentDescription = "Háttér"</code>, és <code>onNodeWithContentDescription("Háttér")</code>.</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- 9 -->
+        <!-- 11 -->
         <section id="gyakorlas">
-          <h2><span class="n">09</span>Gyakorló feladatok</h2>
-          <p>Próbáld meg előbb magadtól, aztán nyisd ki a megoldást.</p>
+          <h2><span class="n">11</span>Gyakorló feladatok</h2>
+          <p>Próbáld meg előbb magadtól, aztán nyisd ki a megoldást. Mind a te appodon fut.</p>
 
           <details class="qa">
-            <summary><span class="q">F1</span>Local teszt kerekítéssel: $10, 15%, <code>roundUp = true</code></summary>
+            <summary><span class="q">F1</span>Local: <code>assertTrue</code>-val ellenőrizd, hogy egy kattintás után a lista jobban látszik, mint előtte</summary>
             <div>
-              <p>15% × 10 = 1,5 → felfelé kerekítve <strong>2</strong>.</p>
               <div class="code">
 <pre><code class="kt">@Test
-fun calculateTip_15PercentRoundup() {
-    val amount = 10.00
-    val tipPercent = 15.00
-    val expectedTip = NumberFormat.getCurrencyInstance().format(2)
-    val actualTip = calculateTip(amount = amount, tipPercent = tipPercent, roundUp = true)
-    assertEquals(expectedTip, actualTip)
+fun kovetkezoAlpha_kattintasUtanJobbanLatszik() {
+    val elotte = 0.1F
+    val utana = kovetkezoAlpha(elotte)
+    assertTrue(utana &gt; elotte)
 }</code></pre>
               </div>
+              <p>Importáld: <code>import org.junit.Assert.assertTrue</code>.</p>
             </div>
           </details>
 
           <details class="qa">
-            <summary><span class="q">F2</span>Local teszt az alapértelmezett 15%-kal: $20, kerekítés nélkül</summary>
+            <summary><span class="q">F2</span>UI: három kattintás után a „Nincs szabad parkolóhely” ott van</summary>
             <div>
-              <p>A <code>tipPercent</code>-nek van alapértéke (15.0), így ki is hagyható. 15% × 20 = <strong>3</strong>.</p>
+              <p>1. kattintás: megjelenik, 2.: eltűnik, 3.: újra megjelenik.</p>
               <div class="code">
 <pre><code class="kt">@Test
-fun calculateTip_defaultPercent() {
-    val expectedTip = NumberFormat.getCurrencyInstance().format(3)
-    val actualTip = calculateTip(amount = 20.00, roundUp = false)
-    assertEquals(expectedTip, actualTip)
-}</code></pre>
-              </div>
-            </div>
-          </details>
-
-          <details class="qa">
-            <summary><span class="q">F3</span>UI teszt: $25 számla, 10% → $2.50</summary>
-            <div>
-              <div class="code">
-<pre><code class="kt">@Test
-fun calculate_10_percent_tip() {
+fun zart_parkolas_harom_kattintas() {
     composeTestRule.setContent {
-        TipTimeTheme {
-            Surface(modifier = Modifier.fillMaxSize()) {
-                TipTimeLayout()
-            }
+        ParkolasTheme {
+            Greeting()
         }
     }
-    composeTestRule.onNodeWithText("Bill Amount").performTextInput("25")
-    composeTestRule.onNodeWithText("Tip Percentage").performTextInput("10")
-    val expectedTip = NumberFormat.getCurrencyInstance().format(2.5)
-    composeTestRule.onNodeWithText("Tip Amount: $expectedTip")
-        .assertExists("No node with this text was found.")
+    val gomb = composeTestRule.onNodeWithText("Zárt téri parkolás fizetése")
+    repeat(3) { gomb.performClick() }
+    composeTestRule.onNodeWithText("Nincs szabad parkolóhely").assertExists()
 }</code></pre>
               </div>
             </div>
           </details>
 
           <details class="qa">
-            <summary><span class="q">F4</span>Szándékosan bukó teszt: mit ír ki a Run panel?</summary>
+            <summary><span class="q">F3</span>UI: a „Parkolás Leálítása” felirat nincs a képernyőn</summary>
+            <div>
+              <p>Benne van a <code>strings.xml</code>-ben, de a <code>Greeting()</code> nem használja, így nem szabad megjelennie.</p>
+              <div class="code">
+<pre><code class="kt">@Test
+fun leallitas_gomb_nincs_a_kepernyon() {
+    composeTestRule.setContent {
+        ParkolasTheme {
+            Greeting()
+        }
+    }
+    composeTestRule.onNodeWithText("Parkolás Leálítása").assertDoesNotExist()
+}</code></pre>
+              </div>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary><span class="q">F4</span>UI: mind a három gomb kattintható</summary>
+            <div>
+              <div class="code">
+<pre><code class="kt">@Test
+fun minden_gomb_kattinthato() {
+    composeTestRule.setContent {
+        ParkolasTheme {
+            Greeting()
+        }
+    }
+    composeTestRule.onNodeWithText("Új parkolás indítása").assertHasClickAction()
+    composeTestRule.onNodeWithText("Zárt téri parkolás fizetése").assertHasClickAction()
+    composeTestRule.onNodeWithText("Korábbi parkolásaim").assertHasClickAction()
+}</code></pre>
+              </div>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary><span class="q">F5</span>Szándékosan bukó teszt: mit ír ki a Run panel?</summary>
             <div>
               <p>
-                Írd át az F1-ben a várt értéket <code>format(1.5)</code>-re, és futtasd. A teszt piros
-                lesz, a panel pedig valami ilyesmit ír: <code>expected:&lt;$1.50&gt; but was:&lt;$2.00&gt;</code>.
-                Ebből látszik, miért számít az <code>assertEquals</code> paramétereinek sorrendje.
-                Egy jó teszt el tud bukni: ha sosem piros, nem ellenőriz semmit.
+                Írd át a <code>kovetkezoAlpha_halvanybolTeljes</code> tesztben a várt értéket
+                <code>0.5F</code>-re, és futtasd. A teszt piros lesz, a panel pedig valami ilyesmit ír:
+                <code>expected:&lt;0.5&gt; but was:&lt;1.0&gt;</code>. Ebből látszik, miért számít az
+                <code>assertEquals</code> paramétereinek sorrendje. Egy jó teszt el tud bukni: ha
+                sosem piros, nem ellenőriz semmit.
               </p>
+              <p>UI-ban: írd <code>"Nincs érvényes parkolásod"</code>-ra (felkiáltójel nélkül), és nézd meg, hogy az <code>assertExists</code> elbukik.</p>
             </div>
           </details>
         </section>
 
-        <!-- 10 -->
+        <!-- 12 -->
         <section id="kviz">
-          <h2><span class="n">10</span>Önellenőrzés</h2>
+          <h2><span class="n">12</span>Önellenőrzés</h2>
 
           <details class="qa">
             <summary><span class="q">K1</span>Mi a különbség a local és az instrumentation teszt között?</summary>
-            <div><p>A local teszt a gépeden, JVM-en fut, eszköz nélkül, és kis kódrészt tesztel. Az instrumentation teszt eszközön vagy emulátoron fut, és az Androidtól függő részeket, pl. a felületet teszteli.</p></div>
+            <div><p>A local teszt a gépeden, JVM-en fut, eszköz nélkül, és sima Kotlin kódot tesztel (pl. <code>kovetkezoAlpha</code>). Az instrumentation teszt eszközön vagy emulátoron fut, és a felületet teszteli (pl. a gombokat).</p></div>
           </details>
           <details class="qa">
-            <summary><span class="q">K2</span>Melyik mappába kerül a <code>TipUITests.kt</code>?</summary>
-            <div><p><code>app/src/androidTest/java/com/example/tiptime/</code></p></div>
+            <summary><span class="q">K2</span>Melyik mappába kerül a <code>ParkolasUITests.kt</code>?</summary>
+            <div><p><code>app/src/androidTest/java/com/example/parkolas/</code></p></div>
           </details>
           <details class="qa">
-            <summary><span class="q">K3</span>Miért kell <code>private</code>-ról <code>internal</code>-ra állítani a <code>calculateTip()</code>-et?</summary>
-            <div><p>A privát függvényt csak a saját fájlja látja, a teszt nem tudná meghívni. Az <code>internal</code> a modulon belül, így a tesztekben is látszik. A <code>@VisibleForTesting</code> jelzi, hogy csak emiatt nem privát.</p></div>
+            <summary><span class="q">K3</span>Miért emeltük ki a „Korábbi parkolásaim” logikáját függvénybe?</summary>
+            <div><p>Mert a UI teszt nem tudja megnézni az <code>alpha</code> értékét, csak azt, hogy egy szöveg létezik-e. Az <code>onClick</code>-ban lévő kódot pedig a local teszt nem éri el. Külön <code>internal</code> függvényben viszont local teszttel ellenőrizhető.</p></div>
           </details>
           <details class="qa">
-            <summary><span class="q">K4</span>Miért nem írjuk be a tesztbe egyszerűen, hogy <code>"$2.00"</code>?</summary>
-            <div><p>Mert az app a készülék locale-ja szerint formáz pénznemet. Más nyelvű gépen más szöveg jönne ki, és a teszt ok nélkül bukna el. A <code>NumberFormat.getCurrencyInstance()</code> ugyanúgy formáz, mint az app.</p></div>
+            <summary><span class="q">K4</span>Miért kell <code>internal</code> a <code>kovetkezoAlpha</code> elé, és mit jelent a <code>@VisibleForTesting</code>?</summary>
+            <div><p>A <code>private</code> függvényt csak a saját fájlja látja, a teszt nem tudná meghívni. Az <code>internal</code> a modulon belül, így a tesztekben is látszik. A <code>@VisibleForTesting</code> jelzi, hogy csak a teszt miatt nem privát.</p></div>
           </details>
           <details class="qa">
-            <summary><span class="q">K5</span>Mire való a <code>composeTestRule</code>?</summary>
-            <div><p>Előkészíti a Compose-környezetet a tesztnek: a <code>setContent</code>-tel betöltöd vele a felületet, az <code>onNodeWith…</code> hívásokkal pedig megkeresed az elemeket.</p></div>
+            <summary><span class="q">K5</span>Miért kell minden UI tesztben újra <code>setContent</code>-et hívni?</summary>
+            <div><p>Mert minden teszt tiszta lappal indul, egymástól függetlenül. Az előző teszt felülete és kattintásai nem maradnak meg.</p></div>
           </details>
           <details class="qa">
-            <summary><span class="q">K6</span>Mi a három lépés egy tipikus tesztben?</summary>
-            <div><p>Előkészítés (bemenetek, felület), végrehajtás (függvényhívás, gépelés, kattintás), ellenőrzés (assert).</p></div>
+            <summary><span class="q">K6</span>Mit csinál a <code>substring = true</code>, és mikor veszélyes?</summary>
+            <div><p>Szövegrészletre keres, nem a teljes szövegre. Hosszú vagy sortöréses szövegnél (SMS, zónák) hasznos. Veszélyes, ha a részlet több elemben is szerepel, mert akkor a teszt elbukik („found 2 nodes”).</p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K7</span>Mi a különbség az <code>assertExists()</code> és az <code>assertDoesNotExist()</code> között? Hol használtuk a másodikat?</summary>
+            <div><p>Az első akkor zöld, ha van ilyen elem, a második akkor, ha nincs. A másodikat a „Nincs szabad parkolóhely” szövegre használtuk kattintás előtt és két kattintás után, illetve a „Van érvényes parkolásod” szövegre.</p></div>
+          </details>
+          <details class="qa">
+            <summary><span class="q">K8</span>Mi a három lépés egy tipikus tesztben?</summary>
+            <div><p>Előkészítés (bemenet, <code>setContent</code>), végrehajtás (függvényhívás, <code>performClick</code>), ellenőrzés (assert).</p></div>
           </details>
         </section>
 
-        <!-- 11 -->
+        <!-- 13 -->
         <section id="puska">
-          <h2><span class="n">11</span>Puska</h2>
+          <h2><span class="n">13</span>Puska</h2>
           <div class="sheet">
             <div><code>@Test</code><span>tesztfüggvény jelölése (org.junit.Test)</span></div>
-            <div><code>@get:Rule val r = createComposeRule()</code><span>Compose UI teszt szabály</span></div>
-            <div><code>assertEquals(várt, valódi)</code><span>egyezés ellenőrzése, első a várt</span></div>
-            <div><code>@VisibleForTesting internal fun …</code><span>függvény láthatóvá tétele a tesztnek</span></div>
-            <div><code>r.setContent { … }</code><span>felület betöltése a tesztben</span></div>
-            <div><code>r.onNodeWithText("…")</code><span>elem keresése felirat alapján</span></div>
-            <div><code>.performTextInput("10")</code><span>gépelés az elembe</span></div>
-            <div><code>.assertExists("üzenet")</code><span>létezik-e az elem</span></div>
+            <div><code>@get:Rule val composeTestRule = createComposeRule()</code><span>Compose UI teszt szabály</span></div>
+            <div><code>assertEquals(várt, valódi, 0.001F)</code><span>Float egyezés, első a várt</span></div>
+            <div><code>@VisibleForTesting internal fun kovetkezoAlpha(…)</code><span>függvény láthatóvá tétele a tesztnek</span></div>
+            <div><code>setContent { ParkolasTheme { Greeting() } }</code><span>felület betöltése a tesztben</span></div>
+            <div><code>onNodeWithText("Korábbi parkolásaim")</code><span>elem (gomb) keresése felirat alapján</span></div>
+            <div><code>.performClick()</code><span>kattintás</span></div>
+            <div><code>.assertExists()</code> / <code>.assertDoesNotExist()</code><span>van-e ilyen elem</span></div>
+            <div><code>onNodeWithText("…", substring = true)</code><span>részletre keresés (SMS, zónák)</span></div>
+            <div><code>.assertHasClickAction()</code><span>kattintható-e</span></div>
             <div><code>src/test/</code><span>local teszt, JVM, gyors</span></div>
             <div><code>src/androidTest/</code><span>UI teszt, eszköz vagy emulátor kell</span></div>
             <div><code>./gradlew test</code><span>local tesztek parancssorból</span></div>
@@ -650,19 +880,19 @@ fun calculate_10_percent_tip() {
         </section>
 
         <footer>
-          Megoldás a codelab repóban: <code>google-developer-training/basic-android-kotlin-compose-training-tip-calculator</code>,
-          <code>test_solution</code> ág.
+          A felépítés a „Write automated tests” Android codelabot követi, a példák a Parkolás appra vannak írva.
         </footer>
       </main>
     </div>
 
     <script>
       // Kotlin highlighter: tiny and good enough for these snippets.
-      const KW = new Set('package import class object fun val var if else when return internal private public true false null for in while'.split(' '));
+      const KW = new Set('package import class object fun val var if else when return internal private public true false null for in while repeat'.split(' '));
       const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const RX = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(@[\w:]+)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+      const RX = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(@[\w:]+)|\b(\d+(?:\.\d+)?F?)\b|\b([A-Za-z_]\w*)\b/g;
       function kotlin(src) {
         let out = '', last = 0, m;
+        RX.lastIndex = 0;
         while ((m = RX.exec(src))) {
           out += esc(src.slice(last, m.index));
           last = RX.lastIndex;
@@ -688,7 +918,7 @@ fun calculate_10_percent_tip() {
 
         const wrap = code.closest('.code');
         if (!wrap) return;
-        let bar = wrap.querySelector('.file');
+        const head = wrap.querySelector('.file');
         const btn = document.createElement('button');
         btn.className = 'copy';
         btn.type = 'button';
@@ -702,7 +932,7 @@ fun calculate_10_percent_tip() {
           }
           setTimeout(() => (btn.textContent = 'másolás'), 1600);
         });
-        if (bar) bar.appendChild(btn);
+        if (head) head.appendChild(btn);
         else {
           btn.style.cssText = 'position:absolute;top:8px;right:8px;background:var(--ground-deep)';
           wrap.appendChild(btn);
