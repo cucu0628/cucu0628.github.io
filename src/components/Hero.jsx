@@ -1,15 +1,20 @@
 import { EXHIBITS, GITHUB_USER, REPO_NOTES } from '../data.js'
 import { timeAgo } from '../useRepos.js'
+import { useTiling } from '../useTiling.js'
 
 const LAUNCH = EXHIBITS.filter((e) => e.live)
 
 export default function Hero({ repos }) {
   const own = repos.filter((r) => !r.fork && r.name !== GITHUB_USER)
   const recent = [...own].sort((a, b) => b.pushed_at.localeCompare(a.pushed_at)).slice(0, 3)
+  const { ref, areaOf } = useTiling(['main', 'launch', 'latest'])
 
   return (
-    <section id="home" className="ws ws--home">
-      <div className="win hero__main" data-win="Asked, portfolio" style={{ '--i': 0 }}>
+    <section id="home" className="ws ws--home" ref={ref}>
+      <div className="win hero__main" data-win="Asked, portfolio" data-tile="main" data-area={areaOf('main')} style={{ '--i': 0 }}>
+        <p className="hero__hint mono" aria-hidden="true">
+          <span>drag</span> a window to swap · <span>drag</span> a gap to resize
+        </p>
         <div>
           <p className="hero__roles">Developer and gamer</p>
           <h1 className="hero__name">Asked</h1>
@@ -19,7 +24,7 @@ export default function Hero({ repos }) {
         </div>
       </div>
 
-      <nav className="win hero__launch" data-win="Open in your browser" aria-labelledby="launch-h" style={{ '--i': 1 }}>
+      <nav className="win hero__launch" data-win="Open in your browser" data-tile="launch" data-area={areaOf('launch')} aria-labelledby="launch-h" style={{ '--i': 1 }}>
         <h2 id="launch-h" className="win__h">
           Open in your browser
         </h2>
@@ -36,7 +41,7 @@ export default function Hero({ repos }) {
         </ul>
       </nav>
 
-      <div className="win hero__latest" data-win="Recent pushes" style={{ '--i': 2 }}>
+      <div className="win hero__latest" data-win="Recent pushes" data-tile="latest" data-area={areaOf('latest')} style={{ '--i': 2 }}>
         <h2 className="win__h">Recent pushes</h2>
         <ul className="pushes">
           {recent.map((r) => (
